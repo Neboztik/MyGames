@@ -1,0 +1,1591 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mastermind</title>
+<style>
+  /* ===== THEMES ===== */
+  :root {
+    --bg: #f5f0e8; --bg2: #ede6d6; --bg3: #d6cdb8;
+    --text: #2c2416; --text2: #6b5d3f;
+    --accent: #8b6914; --shadow: rgba(0,0,0,0.18);
+    --btn-bg: #8b6914; --btn-text: #fff8e7; --btn-hover: #b8860b;
+    --border: #a89060; --hole: #1a1208; --hole-ring: #7a6030;
+  }
+  /* Classic — béžová */
+  body.theme-classic {
+    --bg: #f5f0e8; --bg2: #ede6d6; --bg3: #d6cdb8;
+    --text: #2c2416; --text2: #6b5d3f;
+    --accent: #8b6914; --shadow: rgba(0,0,0,0.18);
+    --btn-bg: #8b6914; --btn-text: #fff8e7; --btn-hover: #b8860b;
+    --border: #a89060; --hole: #1a1208; --hole-ring: #7a6030;
+  }
+  /* Dark */
+  body.theme-dark {
+    --bg: #1a1a2e; --bg2: #16213e; --bg3: #0f3460;
+    --text: #e0d7c6; --text2: #a89878;
+    --accent: #e2b04a; --shadow: rgba(0,0,0,0.5);
+    --btn-bg: #e2b04a; --btn-text: #1a1208; --btn-hover: #f0c060;
+    --border: #3a4a6a; --hole: #000; --hole-ring: #2a3a5a;
+  }
+  /* Ocean */
+  body.theme-ocean {
+    --bg: #0d1b2a; --bg2: #1b2a3b; --bg3: #1e3a4f;
+    --text: #cde8f5; --text2: #7fb8d4;
+    --accent: #00cfff; --shadow: rgba(0,0,0,0.5);
+    --btn-bg: #00cfff; --btn-text: #0d1b2a; --btn-hover: #33daff;
+    --border: #1e3a5f; --hole: #050e18; --hole-ring: #0a2a40;
+  }
+  /* Forest */
+  body.theme-forest {
+    --bg: #0f1f14; --bg2: #172a1c; --bg3: #1e3826;
+    --text: #d4edda; --text2: #7db88a;
+    --accent: #ffd700; --shadow: rgba(0,0,0,0.5);
+    --btn-bg: #4caf82; --btn-text: #0f1f14; --btn-hover: #5dcf9a;
+    --border: #2a4a32; --hole: #060e08; --hole-ring: #123018;
+  }
+  /* Terra */
+  body.theme-terra {
+    --bg: #2a1510; --bg2: #3a1f18; --bg3: #4a2820;
+    --text: #f5e6d8; --text2: #c09078;
+    --accent: #d96b51; --shadow: rgba(0,0,0,0.5);
+    --btn-bg: #c0533a; --btn-text: #fff; --btn-hover: #d96b51;
+    --border: #6a3020; --hole: #100805; --hole-ring: #4a1a10;
+  }
+  /* Tasraac */
+  body.theme-tasraac {
+    --bg: #1e2530; --bg2: #2a3340; --bg3: #0f3460;
+    --text: #f4f6f9; --text2: #9ab0c8;
+    --accent: #29b6d2; --shadow: rgba(0,0,0,0.5);
+    --btn-bg: #29b6d2; --btn-text: #1e2530; --btn-hover: #1ea0b9;
+    --border: #3a4a5a; --hole: #0a0f18; --hole-ring: #1a2a3a;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Segoe UI', Arial, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.4s, color 0.4s;
+  }
+
+  .screen { display: none; width: 100%; max-width: 520px; padding: 16px; }
+  .screen.active { display: flex; flex-direction: column; align-items: center; }
+
+  /* ===== SPLASH ===== */
+  .splash-logo {
+    font-size: 3rem;
+    font-weight: 900;
+    letter-spacing: 6px;
+    color: var(--accent);
+    text-shadow: 2px 4px 8px var(--shadow);
+    margin-bottom: 8px;
+    text-align: center;
+  }
+  .splash-sub {
+    font-size: 0.9rem;
+    color: var(--text2);
+    letter-spacing: 3px;
+    margin-bottom: 32px;
+  }
+  .splash-balls {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 40px;
+    animation: floatBalls 2s ease-in-out infinite alternate;
+  }
+  @keyframes floatBalls {
+    from { transform: translateY(0); }
+    to { transform: translateY(-8px); }
+  }
+  .splash-ball {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    box-shadow: 2px 3px 8px var(--shadow), inset -3px -3px 6px rgba(0,0,0,0.25), inset 2px 2px 5px rgba(255,255,255,0.4);
+  }
+
+  /* ===== BUTTONS ===== */
+  .btn {
+    background: var(--btn-bg);
+    color: var(--btn-text);
+    border: none;
+    border-radius: 10px;
+    padding: 12px 32px;
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    cursor: pointer;
+    margin: 6px;
+    transition: background 0.2s, transform 0.1s, box-shadow 0.2s;
+    box-shadow: 0 4px 12px var(--shadow);
+  }
+  .btn:hover { background: var(--btn-hover); transform: translateY(-2px); box-shadow: 0 6px 16px var(--shadow); }
+  .btn:active { transform: translateY(0); }
+  .btn.secondary {
+    background: transparent;
+    color: var(--accent);
+    border: 2px solid var(--accent);
+  }
+  .btn.secondary:hover { background: var(--accent); color: var(--btn-text); }
+  .btn.small { padding: 7px 18px; font-size: 0.82rem; }
+  .btn.danger { background: #c0392b; }
+  .btn.danger:hover { background: #e74c3c; }
+
+  /* ===== SKIN BUTTONS ===== */
+  .skin-btn {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    border: 2px solid var(--border);
+    background: var(--bg2);
+    cursor: pointer;
+    font-size: 1rem;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s;
+    color: var(--text);
+  }
+  .skin-btn:hover { transform: scale(1.15); border-color: var(--accent); }
+  .skin-btn.active { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
+  .skin-btn.tasraac-btn { background: #1e2530; border-color: #29b6d2; }
+
+  /* ===== STATS ===== */
+  .stat-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 10px; margin-bottom: 18px;
+  }
+  .stat-card {
+    background: var(--bg3);
+    border-radius: 10px;
+    padding: 12px 14px;
+    text-align: center;
+  }
+  .stat-val { font-size: 1.8rem; font-weight: 900; color: var(--accent); }
+  .stat-lbl { font-size: 0.68rem; color: var(--text2); letter-spacing: 1.5px; text-transform: uppercase; margin-top: 2px; }
+  .dist-bar-wrap { margin-bottom: 6px; display: flex; align-items: center; gap: 8px; }
+  .dist-bar-lbl { font-size: 0.7rem; color: var(--text2); min-width: 16px; text-align: right; }
+  .dist-bar-outer { flex: 1; background: var(--bg3); border-radius: 4px; height: 14px; overflow: hidden; }
+  .dist-bar-inner { height: 100%; background: var(--accent); border-radius: 4px; transition: width 0.5s ease; }
+  .dist-bar-cnt { font-size: 0.7rem; color: var(--text2); min-width: 20px; }
+
+  /* keep old theme-toggle placeholder style for z-index */
+  .theme-toggle {
+    position: fixed; top: 16px; right: 16px;
+    background: var(--panel);
+    border: 2px solid var(--border);
+    border-radius: 20px;
+    padding: 6px 14px;
+    cursor: pointer;
+    font-size: 1.1rem;
+    color: var(--text);
+    transition: all 0.3s;
+    z-index: 100;
+  }
+  .theme-toggle:hover { background: var(--bg3); }
+
+  /* ===== SETTINGS ===== */
+  .settings-panel {
+    background: var(--bg2);
+    border: 2px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+    width: 100%;
+    box-shadow: 0 8px 32px var(--shadow);
+  }
+  .settings-title {
+    font-size: 1.4rem;
+    font-weight: 800;
+    color: var(--accent);
+    letter-spacing: 3px;
+    text-align: center;
+    margin-bottom: 20px;
+  }
+  .setting-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+    gap: 12px;
+  }
+  .setting-label {
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--text2);
+    min-width: 140px;
+  }
+  .setting-value {
+    font-weight: 700;
+    color: var(--accent);
+    min-width: 36px;
+    text-align: center;
+  }
+  .slider {
+    -webkit-appearance: none;
+    appearance: none;
+    flex: 1;
+    height: 6px;
+    border-radius: 3px;
+    background: var(--bg3);
+    outline: none;
+  }
+  .slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    background: var(--accent);
+    cursor: pointer;
+    box-shadow: 0 2px 6px var(--shadow);
+  }
+  .toggle-row { display: flex; gap: 4px; flex-wrap: wrap; justify-content: flex-end; }
+  .toggle-btn {
+    background: var(--bg3);
+    border: 2px solid var(--border);
+    border-radius: 8px;
+    padding: 5px 12px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
+    color: var(--text2);
+    transition: all 0.2s;
+  }
+  .toggle-btn.active {
+    background: var(--accent);
+    color: var(--btn-text);
+    border-color: var(--accent);
+  }
+  .divider {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 14px 0;
+  }
+  .peg-color-preview {
+    display: flex; gap: 8px; justify-content: flex-end; align-items: center;
+  }
+  .peg-demo {
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    border: 2px solid var(--border);
+    cursor: pointer;
+    transition: transform 0.2s;
+  }
+  .peg-demo:hover { transform: scale(1.2); }
+  .peg-label { font-size: 0.72rem; color: var(--text2); }
+
+  /* ===== HISTORY ===== */
+  .hist-card {
+    background: var(--bg3);
+    border-radius: 10px;
+    padding: 10px 12px;
+    margin-bottom: 8px;
+    border-left: 3px solid var(--border);
+    font-size: 0.78rem;
+  }
+  .hist-card.win  { border-left-color: #4caf82; }
+  .hist-card.loss { border-left-color: #e74c3c; }
+  .hist-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+  .hist-result { font-weight: 800; font-size: 0.85rem; }
+  .hist-result.win  { color: #4caf82; }
+  .hist-result.loss { color: #e74c3c; }
+  .hist-date { font-size: 0.68rem; color: var(--text2); }
+  .hist-chips { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 4px; }
+  .hist-chip {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 2px 7px;
+    font-size: 0.65rem;
+    color: var(--text2);
+    white-space: nowrap;
+  }
+  .hist-chip.accent { color: var(--accent); border-color: var(--accent); }
+
+  /* ===== GENERATE SCREEN ===== */
+  .gen-balls {
+    display: flex; gap: 14px; margin: 32px 0;
+  }
+  .gen-ball {
+    width: 48px; height: 48px;
+    border-radius: 50%;
+    background: var(--bg3);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.6rem;
+    box-shadow: 2px 3px 8px var(--shadow);
+    animation: spin 0.6s linear infinite;
+  }
+  @keyframes spin {
+    0% { transform: rotateY(0deg); }
+    100% { transform: rotateY(360deg); }
+  }
+  .gen-text {
+    font-size: 1.1rem;
+    color: var(--text2);
+    letter-spacing: 2px;
+    margin-bottom: 8px;
+  }
+
+  /* ===== GAME SCREEN ===== */
+  .game-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    margin-bottom: 12px;
+  }
+  .game-title {
+    font-size: 1.1rem;
+    font-weight: 800;
+    color: var(--accent);
+    letter-spacing: 3px;
+  }
+  .timer-box {
+    background: var(--bg2);
+    border: 2px solid var(--border);
+    border-radius: 8px;
+    padding: 4px 12px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .timer-box.warning { color: #e74c3c; border-color: #e74c3c; animation: pulse 0.5s infinite alternate; }
+  @keyframes pulse { from { opacity: 1; } to { opacity: 0.5; } }
+
+  .board-container {
+    background: var(--bg2);
+    border: 2px solid var(--border);
+    border-radius: 16px;
+    padding: 10px 16px;
+    width: 100%;
+    box-shadow: 0 8px 32px var(--shadow);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+  }
+
+  /* B: rows stack bottom-up, no scroll */
+  .board-inner {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 4px 8px 4px 6px;
+    border-radius: 10px;
+    border-left: 3px solid transparent;
+    transition: background 0.25s, border-color 0.25s, opacity 0.3s;
+    opacity: 0.45;
+  }
+  .row.active-row {
+    background: var(--bg3);
+    border-left-color: var(--accent);
+    opacity: 1;
+  }
+  .row.done-row {
+    opacity: 0.75;
+  }
+  .row-num {
+    font-size: 0.68rem;
+    color: var(--text2);
+    font-weight: 700;
+    min-width: 16px;
+    text-align: right;
+  }
+  .row-holes { display: flex; gap: 6px; flex: 1; align-items: center; }
+
+  .hole {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    background: var(--hole);
+    border: 3px solid var(--hole-ring);
+    cursor: default;
+    transition: transform 0.15s, box-shadow 0.15s;
+    position: relative;
+    box-shadow: inset 0 3px 8px rgba(0,0,0,0.5);
+  }
+  .row.active-row .hole { cursor: pointer; }
+  .hole.filled {
+    border-color: rgba(255,255,255,0.2);
+    box-shadow: 2px 3px 8px var(--shadow), inset -2px -2px 5px rgba(0,0,0,0.3), inset 2px 2px 4px rgba(255,255,255,0.35);
+    animation: popIn 0.2s ease-out;
+  }
+  @keyframes popIn {
+    0% { transform: scale(0.4); opacity: 0.3; }
+    70% { transform: scale(1.1); }
+    100% { transform: scale(1); opacity: 1; }
+  }
+  .row.active-row .hole:hover { transform: scale(1.08); }
+
+  /* PEG FEEDBACK */
+  .peg-area { display: flex; align-items: center; justify-content: center; }
+
+  /* EASY layout */
+  .pegs-easy { display: flex; gap: 5px; flex-wrap: wrap; justify-content: flex-start; }
+  .peg-easy {
+    width: 12px; height: 12px;
+    border-radius: 50%;
+    background: var(--bg3);
+    border: 1.5px solid var(--border);
+    transition: background 0.2s;
+  }
+
+  /* HARD layouts */
+  .pegs-hard {
+    display: grid;
+    gap: 3px;
+  }
+  .peg-hard {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+  }
+
+  /* ===== PALETTE ===== */
+  .palette {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+    margin-top: 14px;
+    background: var(--bg2);
+    border: 2px solid var(--border);
+    border-radius: 14px;
+    padding: 14px;
+    width: 100%;
+  }
+  .palette-ball {
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    cursor: pointer;
+    border: 3px solid transparent;
+    box-shadow: 2px 3px 8px var(--shadow), inset -2px -2px 5px rgba(0,0,0,0.25), inset 2px 2px 4px rgba(255,255,255,0.35);
+    transition: transform 0.15s, border-color 0.15s, box-shadow 0.15s;
+  }
+  .palette-ball:hover { transform: scale(1.12); }
+  .palette-ball.selected {
+    border-color: var(--text);
+    box-shadow: 0 0 0 3px var(--accent), 2px 3px 8px var(--shadow);
+    transform: scale(1.1);
+  }
+  .palette-eraser {
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    cursor: pointer;
+    border: 3px solid var(--border);
+    background: var(--bg3);
+    font-size: 1.2rem;
+    display: flex; align-items: center; justify-content: center;
+    transition: transform 0.15s;
+    color: var(--text2);
+  }
+  .palette-eraser:hover { transform: scale(1.12); background: #c0392b22; }
+
+  .game-actions {
+    display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; justify-content: center;
+  }
+
+  /* ===== SECRET DISPLAY ===== */
+  .secret-row {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    margin-bottom: 16px;
+  }
+  .secret-hole {
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    background: var(--hole);
+    border: 3px solid var(--hole-ring);
+    box-shadow: inset 0 3px 8px rgba(0,0,0,0.5);
+  }
+  .secret-hole.revealed {
+    box-shadow: 2px 3px 8px var(--shadow), inset -2px -2px 5px rgba(0,0,0,0.3), inset 2px 2px 4px rgba(255,255,255,0.35);
+    animation: revealBall 0.4s ease-out both;
+  }
+  @keyframes revealBall {
+    0% { transform: scale(0) rotate(-180deg); opacity: 0; }
+    100% { transform: scale(1) rotate(0deg); opacity: 1; }
+  }
+
+  /* ===== END SCREEN ===== */
+  .end-emoji { font-size: 4rem; margin-bottom: 8px; }
+  .end-title { font-size: 1.8rem; font-weight: 900; color: var(--accent); margin-bottom: 4px; letter-spacing: 3px; }
+  .end-sub { font-size: 0.9rem; color: var(--text2); margin-bottom: 20px; }
+  .end-secret-label { font-size: 0.8rem; color: var(--text2); letter-spacing: 2px; margin-bottom: 8px; }
+
+  /* ===== CONFETTI ===== */
+  .confetti-piece {
+    position: fixed;
+    width: 10px; height: 10px;
+    border-radius: 2px;
+    animation: fall linear forwards;
+    pointer-events: none;
+    z-index: 999;
+  }
+  @keyframes fall {
+    0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+  }
+
+  /* drag ghost */
+  .drag-ghost {
+    position: fixed;
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 500;
+    box-shadow: 2px 3px 8px var(--shadow);
+    transform: translate(-50%, -50%);
+    opacity: 0.85;
+    display: none;
+  }
+
+  .section-label {
+    font-size: 0.7rem;
+    letter-spacing: 2px;
+    color: var(--text2);
+    text-transform: uppercase;
+    margin-bottom: 6px;
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+
+<div class="drag-ghost" id="dragGhost"></div>
+
+<!-- ===== SPLASH ===== -->
+<div class="screen active" id="screen-splash">
+  <div class="splash-logo">MASTERMIND</div>
+  <div class="splash-sub">LOGICKÁ HRA</div>
+  <div class="splash-balls" id="splashBalls"></div>
+
+  <!-- SKIN SELECTOR -->
+  <div style="display:flex;gap:8px;margin-bottom:24px;flex-wrap:wrap;justify-content:center;">
+    <button class="skin-btn active" data-theme="classic"   onclick="setSkin('classic')"   title="Classic">☀️</button>
+    <button class="skin-btn"        data-theme="dark"      onclick="setSkin('dark')"      title="Dark">🌙</button>
+    <button class="skin-btn"        data-theme="ocean"     onclick="setSkin('ocean')"     title="Ocean">🌊</button>
+    <button class="skin-btn"        data-theme="forest"    onclick="setSkin('forest')"    title="Forest">🌿</button>
+    <button class="skin-btn"        data-theme="terra"     onclick="setSkin('terra')"     title="Terra">🔥</button>
+    <button class="skin-btn tasraac-btn" data-theme="tasraac" onclick="setSkin('tasraac')" title="Tasraac">
+      <svg width="14" height="14" viewBox="0 0 44 44" style="vertical-align:middle">
+        <circle cx="22" cy="22" r="5" fill="#c0533a"/>
+        <circle cx="7"  cy="7"  r="3" fill="#29b6d2" opacity=".9"/>
+        <circle cx="37" cy="7"  r="3" fill="#4caf82" opacity=".9"/>
+        <circle cx="7"  cy="37" r="2.5" fill="#c0533a" opacity=".65"/>
+        <circle cx="37" cy="37" r="2.5" fill="#c0533a" opacity=".65"/>
+        <circle cx="22" cy="41" r="2" fill="#29b6d2" opacity=".5"/>
+      </svg>
+    </button>
+  </div>
+
+  <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;">
+    <button class="btn" onclick="showScreen('screen-settings')">🎮 NOVÁ HRA</button>
+    <button class="btn secondary" onclick="showScreen('screen-stats')">📊 ŠTATISTIKY</button>
+  </div>
+</div>
+
+<!-- ===== STATS ===== -->
+<div class="screen" id="screen-stats">
+  <div class="settings-panel">
+    <div class="settings-title">📊 ŠTATISTIKY</div>
+    <div id="statsContent"></div>
+    <div style="display:flex;gap:10px;justify-content:center;margin-top:20px;flex-wrap:wrap;">
+      <button class="btn secondary small" onclick="showScreen('screen-splash')">← MENU</button>
+      <button class="btn danger small" onclick="resetStats()">🗑 RESET</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== HISTORY ===== -->
+<div class="screen" id="screen-history">
+  <div class="settings-panel" style="max-width:540px;width:100%;">
+    <div class="settings-title">📋 ZOZNAM HIER</div>
+
+    <!-- filter tabs -->
+    <div style="display:flex;gap:6px;margin-bottom:12px;justify-content:center;">
+      <button class="toggle-btn active" id="hf-all"   onclick="setHistoryFilter('all')">VŠETKY</button>
+      <button class="toggle-btn"        id="hf-wins"  onclick="setHistoryFilter('wins')">VÝHRY</button>
+      <button class="toggle-btn"        id="hf-losses"onclick="setHistoryFilter('losses')">PREHRY</button>
+    </div>
+
+    <div id="historyList" style="max-height:62vh;overflow-y:auto;"></div>
+
+    <div style="display:flex;gap:10px;justify-content:center;margin-top:14px;flex-wrap:wrap;">
+      <button class="btn secondary small" onclick="showScreen('screen-stats')">← ŠTATISTIKY</button>
+      <button class="btn secondary small" onclick="showScreen('screen-splash')">🏠 MENU</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== SETTINGS ===== -->
+<div class="screen" id="screen-settings">
+  <div class="settings-panel">
+    <div class="settings-title">⚙️ NASTAVENIA</div>
+
+    <div class="setting-row">
+      <span class="setting-label">Počet farieb</span>
+      <input type="range" class="slider" id="s-colors" min="4" max="10" value="6"
+        oninput="document.getElementById('v-colors').textContent=this.value">
+      <span class="setting-value" id="v-colors">6</span>
+    </div>
+
+    <div class="setting-row">
+      <span class="setting-label">Dĺžka kódu</span>
+      <input type="range" class="slider" id="s-length" min="2" max="8" value="4"
+        oninput="document.getElementById('v-length').textContent=this.value">
+      <span class="setting-value" id="v-length">4</span>
+    </div>
+
+    <div class="setting-row">
+      <span class="setting-label">Počet pokusov</span>
+      <input type="range" class="slider" id="s-attempts" min="4" max="14" value="10"
+        oninput="document.getElementById('v-attempts').textContent=this.value">
+      <span class="setting-value" id="v-attempts">10</span>
+    </div>
+
+    <div class="setting-row">
+      <span class="setting-label">Opakovanie farieb</span>
+      <div class="toggle-row">
+        <button class="toggle-btn active" id="rep-on" onclick="setRepeat(true)">ÁNO</button>
+        <button class="toggle-btn" id="rep-off" onclick="setRepeat(false)">NIE</button>
+      </div>
+    </div>
+
+    <hr class="divider">
+
+    <div class="setting-row">
+      <span class="setting-label">Kolíček: farba match</span>
+      <div class="peg-color-preview">
+        <span class="peg-label" id="peg-color-label">#00cfff</span>
+        <label style="position:relative;cursor:pointer;">
+          <div class="peg-demo" id="peg-color-demo" style="background:#00cfff"></div>
+          <input type="color" id="peg-color-picker" value="#00cfff"
+            style="position:absolute;opacity:0;width:100%;height:100%;top:0;left:0;cursor:pointer;"
+            oninput="onPegColorChange('color', this.value)">
+        </label>
+      </div>
+    </div>
+    <div class="setting-row">
+      <span class="setting-label">Kolíček: pozícia match</span>
+      <div class="peg-color-preview">
+        <span class="peg-label" id="peg-pos-label">#ffd700</span>
+        <label style="position:relative;cursor:pointer;">
+          <div class="peg-demo" id="peg-pos-demo" style="background:#ffd700"></div>
+          <input type="color" id="peg-pos-picker" value="#ffd700"
+            style="position:absolute;opacity:0;width:100%;height:100%;top:0;left:0;cursor:pointer;"
+            oninput="onPegColorChange('pos', this.value)">
+        </label>
+      </div>
+    </div>
+
+    <div class="setting-row">
+      <span class="setting-label">Feedback layout</span>
+      <div class="toggle-row">
+        <button class="toggle-btn active" id="lay-easy" onclick="setLayout('easy')">EASY</button>
+        <button class="toggle-btn" id="lay-hard" onclick="setLayout('hard')">HARD</button>
+      </div>
+    </div>
+
+    <hr class="divider">
+
+    <div class="setting-row">
+      <span class="setting-label">Čas na ťah</span>
+      <div class="toggle-row" id="timer-turn-group">
+        <button class="toggle-btn active" data-val="0" onclick="setTimerTurn(0)">OFF</button>
+        <button class="toggle-btn" data-val="15" onclick="setTimerTurn(15)">15s</button>
+        <button class="toggle-btn" data-val="30" onclick="setTimerTurn(30)">30s</button>
+        <button class="toggle-btn" data-val="60" onclick="setTimerTurn(60)">60s</button>
+        <button class="toggle-btn" data-val="-1" onclick="setTimerTurn(-1)">∞</button>
+      </div>
+    </div>
+
+    <div class="setting-row">
+      <span class="setting-label">Čas na hru</span>
+      <div class="toggle-row" id="timer-game-group">
+        <button class="toggle-btn active" data-val="0" onclick="setTimerGame(0)">OFF</button>
+        <button class="toggle-btn" data-val="60" onclick="setTimerGame(60)">1min</button>
+        <button class="toggle-btn" data-val="300" onclick="setTimerGame(300)">5min</button>
+        <button class="toggle-btn" data-val="600" onclick="setTimerGame(600)">10min</button>
+        <button class="toggle-btn" data-val="-1" onclick="setTimerGame(-1)">∞</button>
+      </div>
+    </div>
+
+    <div style="display:flex;justify-content:center;gap:10px;margin-top:20px;flex-wrap:wrap;">
+      <button class="btn secondary small" onclick="showScreen('screen-splash')">← SPÄŤ</button>
+      <button class="btn secondary small" onclick="saveSettings()" id="btnSave">💾 ULOŽIŤ</button>
+      <button class="btn" onclick="startGenerate()">GENEROVAŤ KÓD →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== GENERATE ===== -->
+<div class="screen" id="screen-generate">
+  <div class="splash-logo" style="font-size:2rem;">🔐</div>
+  <div class="gen-text">GENERUJEM TAJNÝ KÓD...</div>
+  <div class="gen-balls" id="genBalls"></div>
+  <div class="gen-text" id="genReady" style="display:none;color:var(--accent);font-weight:700;">KÓD VYGENEROVANÝ!</div>
+</div>
+
+<!-- ===== GAME ===== -->
+<div class="screen" id="screen-game">
+  <div class="game-header">
+    <div class="game-title">MASTERMIND</div>
+    <div style="display:flex;gap:8px;flex-direction:column;align-items:flex-end;">
+      <div class="timer-box" id="timer-turn-box" style="display:none">⏱ ťah: <span id="timer-turn-val">--</span></div>
+      <div class="timer-box" id="timer-game-box" style="display:none">🕹 hra: <span id="timer-game-val">--</span></div>
+    </div>
+  </div>
+
+  <div class="board-container" id="boardContainer"></div>
+
+  <div class="palette" id="palette"></div>
+
+  <div class="game-actions">
+    <button class="btn small" id="btnConfirm" onclick="confirmGuess()">✔ POTVRDIŤ</button>
+    <button class="btn small secondary" onclick="clearCurrentRow()">✖ VYMAZAŤ</button>
+    <button class="btn small danger" onclick="giveUp()">🏳 VZDAŤ SA</button>
+  </div>
+</div>
+
+<!-- ===== END ===== -->
+<div class="screen" id="screen-end">
+  <div class="end-emoji" id="endEmoji"></div>
+  <div class="end-title" id="endTitle"></div>
+  <div class="end-sub" id="endSub"></div>
+  <div class="end-secret-label">TAJNÝ KÓD BOL:</div>
+  <div class="secret-row" id="endSecret"></div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:16px;">
+    <button class="btn" onclick="startGenerate()">🔄 HRAŤ ZNOVA</button>
+    <button class="btn secondary" onclick="showScreen('screen-settings')">⚙️ NASTAVENIA</button>
+    <button class="btn secondary" onclick="showScreen('screen-splash')">🏠 MENU</button>
+  </div>
+</div>
+
+<script>
+// ===== COLORS =====
+const ALL_COLORS = [
+  { name: 'červená',  hex: '#e74c3c' },
+  { name: 'modrá',    hex: '#2980b9' },
+  { name: 'zelená',   hex: '#27ae60' },
+  { name: 'žltá',     hex: '#f1c40f' },
+  { name: 'oranžová', hex: '#e67e22' },
+  { name: 'fialová',  hex: '#8e44ad' },
+  { name: 'ružová',   hex: '#e91e8c' },
+  { name: 'tyrkysová',hex: '#00bcd4' },
+  { name: 'biela',    hex: '#f0f0f0' },
+  { name: 'hnedá',    hex: '#795548' },
+];
+
+// ===== STATE =====
+let cfg = {
+  numColors: 6,
+  codeLength: 4,
+  maxAttempts: 10,
+  allowRepeat: true,
+  pegColorMatch: '#00cfff',  // color match (same color wrong pos) — cyan default
+  pegPosMatch:   '#ffd700',  // position match (right color right pos) — gold default
+  layout: 'easy',
+  timerTurn: 0,
+  timerGame: 0,
+};
+
+let secret = [];
+let currentRow = 0;
+let guesses = [];
+let currentGuess = [];
+let selectedColor = null;
+let turnTimerInterval = null;
+let gameTimerInterval = null;
+let turnTimeLeft = 0;
+let gameTimeLeft = 0;
+let gameColors = [];
+let currentSkin = 'classic';
+let gameStartTime = null;    // Date.now() when game starts
+let turnStartTime = null;    // Date.now() when turn starts
+let turnDurations = [];      // ms per turn
+
+// ===== SKIN =====
+function setSkin(skin) {
+  const themes = ['classic','dark','ocean','forest','terra','tasraac'];
+  themes.forEach(t => document.body.classList.remove('theme-' + t));
+  document.body.classList.add('theme-' + skin);
+  currentSkin = skin;
+  document.querySelectorAll('.skin-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.theme === skin);
+  });
+  localStorage.setItem('mastermind_skin', skin);
+}
+
+// ===== SCREENS =====
+let historyFilter = 'all';
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if (id === 'screen-stats') renderStats();
+  if (id === 'screen-history') renderHistory();
+}
+
+function setHistoryFilter(f) {
+  historyFilter = f;
+  ['all','wins','losses'].forEach(k => {
+    document.getElementById('hf-' + k).classList.toggle('active', k === f);
+  });
+  renderHistory();
+}
+
+function renderHistory() {
+  const s = getStats();
+  const history = s.history || [];
+  const filtered = history.filter(h => {
+    if (historyFilter === 'wins')   return h.won;
+    if (historyFilter === 'losses') return !h.won;
+    return true;
+  });
+
+  const skinEmoji = { classic:'☀️', dark:'🌙', ocean:'🌊', forest:'🌿', terra:'🔥', tasraac:'◈' };
+
+  if (filtered.length === 0) {
+    document.getElementById('historyList').innerHTML =
+      '<div style="text-align:center;color:var(--text2);padding:24px;font-size:0.85rem;">Žiadne záznamy 🎯</div>';
+    return;
+  }
+
+  document.getElementById('historyList').innerHTML = filtered.map((h, i) => {
+    const d = new Date(h.date);
+    const dateStr = d.toLocaleDateString('sk-SK') + ' ' + d.toLocaleTimeString('sk-SK', {hour:'2-digit',minute:'2-digit'});
+    const wonClass = h.won ? 'win' : 'loss';
+    const wonLabel = h.won ? '🏆 VÝHRA' : '💀 PREHRA';
+    return `
+      <div class="hist-card ${wonClass}">
+        <div class="hist-row">
+          <span class="hist-result ${wonClass}">${wonLabel}</span>
+          <span class="hist-date">${dateStr}</span>
+        </div>
+        <div class="hist-chips">
+          <span class="hist-chip accent">${h.guesses} ${h.guesses === 1 ? 'pokus' : h.guesses < 5 ? 'pokusy' : 'pokusov'}</span>
+          <span class="hist-chip">⏱ ${fmtMs(h.gameMs)}</span>
+          <span class="hist-chip">Ø ťah ${fmtMs(h.avgTurnMs)}</span>
+          <span class="hist-chip">${skinEmoji[h.skin] || '?'} ${h.skin}</span>
+          <span class="hist-chip">${h.colors} farieb</span>
+          <span class="hist-chip">dĺžka ${h.length}</span>
+          <span class="hist-chip">${h.maxAttempts} pokusov max</span>
+          <span class="hist-chip">${h.repeat ? 'opak. ✓' : 'opak. ✗'}</span>
+          <span class="hist-chip">${h.layout === 'easy' ? 'EASY' : 'HARD'}</span>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+// ===== STATS =====
+function fmtMs(ms) {
+  if (!ms || ms <= 0) return '—';
+  const s = Math.round(ms / 1000);
+  if (s < 60) return s + 's';
+  const m = Math.floor(s / 60), r = s % 60;
+  return m + ':' + String(r).padStart(2,'0');
+}
+
+function getStats() {
+  const raw = localStorage.getItem('mastermind_stats');
+  return raw ? JSON.parse(raw) : {
+    total: 0, wins: 0, losses: 0,
+    bestGuesses: null, totalGuesses: 0,
+    streak: 0, bestStreak: 0,
+    dist: {},
+    totalGameMs: 0,   // total ms across all games
+    totalTurnMs: 0,   // total ms across all turns (for avg turn time)
+    totalTurns: 0,    // total turns played
+    bestGameMs: null, // fastest win
+    history: []       // per-game records
+  };
+}
+function saveStatsData(s) {
+  localStorage.setItem('mastermind_stats', JSON.stringify(s));
+}
+
+function recordGame(won, numGuesses) {
+  const s = getStats();
+  const gameMs = gameStartTime ? Date.now() - gameStartTime : 0;
+  const avgTurnMs = turnDurations.length > 0
+    ? Math.round(turnDurations.reduce((a,b) => a+b, 0) / turnDurations.length)
+    : 0;
+  const totalTurnMsThisGame = turnDurations.reduce((a,b) => a+b, 0);
+
+  s.total++;
+  s.totalGameMs = (s.totalGameMs || 0) + gameMs;
+  s.totalTurnMs = (s.totalTurnMs || 0) + totalTurnMsThisGame;
+  s.totalTurns  = (s.totalTurns  || 0) + numGuesses;
+
+  if (won) {
+    s.wins++;
+    s.streak++;
+    s.bestStreak = Math.max(s.bestStreak, s.streak);
+    s.totalGuesses += numGuesses;
+    s.bestGuesses = s.bestGuesses === null ? numGuesses : Math.min(s.bestGuesses, numGuesses);
+    s.bestGameMs = s.bestGameMs === null ? gameMs : Math.min(s.bestGameMs, gameMs);
+    const key = String(numGuesses);
+    s.dist[key] = (s.dist[key] || 0) + 1;
+  } else {
+    s.losses++;
+    s.streak = 0;
+  }
+
+  // history entry
+  if (!s.history) s.history = [];
+  s.history.unshift({
+    date: new Date().toISOString(),
+    won,
+    guesses: numGuesses,
+    gameMs,
+    avgTurnMs,
+    skin: currentSkin,
+    colors: cfg.numColors,
+    length: cfg.codeLength,
+    maxAttempts: cfg.maxAttempts,
+    repeat: cfg.allowRepeat,
+    layout: cfg.layout,
+  });
+  // keep max 200 entries
+  if (s.history.length > 200) s.history = s.history.slice(0, 200);
+
+  saveStatsData(s);
+}
+
+function resetStats() {
+  if (!confirm('Naozaj vymazať všetky štatistiky a históriu hier?\nTáto akcia sa nedá vrátiť.')) return;
+  localStorage.removeItem('mastermind_stats');
+  renderStats();
+}
+
+function renderStats() {
+  const s = getStats();
+  const winRate = s.total > 0 ? Math.round((s.wins / s.total) * 100) : 0;
+  const avgGuesses = s.wins > 0 ? (s.totalGuesses / s.wins).toFixed(1) : '—';
+  const avgGameMs  = s.total > 0 ? (s.totalGameMs / s.total) : 0;
+  const avgTurnMs  = s.totalTurns > 0 ? (s.totalTurnMs / s.totalTurns) : 0;
+  const maxDist = Math.max(1, ...Object.values(s.dist).map(Number));
+
+  let distHTML = '';
+  for (let i = 1; i <= 14; i++) {
+    const cnt = s.dist[String(i)] || 0;
+    if (cnt === 0) continue;
+    const pct = Math.round((cnt / maxDist) * 100);
+    distHTML += `
+      <div class="dist-bar-wrap">
+        <span class="dist-bar-lbl">${i}</span>
+        <div class="dist-bar-outer"><div class="dist-bar-inner" style="width:${pct}%"></div></div>
+        <span class="dist-bar-cnt">${cnt}</span>
+      </div>`;
+  }
+
+  document.getElementById('statsContent').innerHTML = `
+    <div class="stat-grid">
+      <div class="stat-card"><div class="stat-val">${s.total}</div><div class="stat-lbl">Hier celkom</div></div>
+      <div class="stat-card"><div class="stat-val">${winRate}%</div><div class="stat-lbl">Win rate</div></div>
+      <div class="stat-card"><div class="stat-val">${s.wins}</div><div class="stat-lbl">Výhry</div></div>
+      <div class="stat-card"><div class="stat-val">${s.losses}</div><div class="stat-lbl">Prehry</div></div>
+      <div class="stat-card"><div class="stat-val">${avgGuesses}</div><div class="stat-lbl">Ø pokusov</div></div>
+      <div class="stat-card"><div class="stat-val">${s.bestGuesses ?? '—'}</div><div class="stat-lbl">Najlepší</div></div>
+      <div class="stat-card"><div class="stat-val">${s.streak}</div><div class="stat-lbl">Séria</div></div>
+      <div class="stat-card"><div class="stat-val">${s.bestStreak}</div><div class="stat-lbl">Max séria</div></div>
+      <div class="stat-card"><div class="stat-val">${fmtMs(avgGameMs)}</div><div class="stat-lbl">Ø čas hry</div></div>
+      <div class="stat-card"><div class="stat-val">${fmtMs(s.bestGameMs)}</div><div class="stat-lbl">Najrýchl. výhra</div></div>
+      <div class="stat-card"><div class="stat-val">${fmtMs(avgTurnMs)}</div><div class="stat-lbl">Ø čas ťahu</div></div>
+      <div class="stat-card"><div class="stat-val">${fmtMs(s.totalGameMs)}</div><div class="stat-lbl">Celkový čas</div></div>
+    </div>
+    ${distHTML ? `<div style="font-size:0.7rem;color:var(--text2);letter-spacing:2px;text-transform:uppercase;margin-bottom:8px;">Distribúcia pokusov</div>${distHTML}` : ''}
+    <div style="text-align:center;margin-top:14px;">
+      <button class="btn secondary small" onclick="showScreen('screen-history')">📋 ZOZNAM HIER</button>
+    </div>
+  `;
+}
+
+// ===== SPLASH BALLS =====
+function initSplashBalls() {
+  const c = document.getElementById('splashBalls');
+  c.innerHTML = '';
+  const colors = ALL_COLORS.slice(0, 6);
+  colors.forEach(col => {
+    const d = document.createElement('div');
+    d.className = 'splash-ball';
+    d.style.background = col.hex;
+    c.appendChild(d);
+  });
+}
+
+// ===== SETTINGS LOGIC =====
+function setRepeat(val) {
+  cfg.allowRepeat = val;
+  document.getElementById('rep-on').classList.toggle('active', val);
+  document.getElementById('rep-off').classList.toggle('active', !val);
+}
+function setLayout(val) {
+  cfg.layout = val;
+  document.getElementById('lay-easy').classList.toggle('active', val === 'easy');
+  document.getElementById('lay-hard').classList.toggle('active', val === 'hard');
+}
+function setTimerTurn(val) {
+  cfg.timerTurn = val;
+  document.querySelectorAll('#timer-turn-group .toggle-btn').forEach(b => {
+    b.classList.toggle('active', parseInt(b.dataset.val) === val);
+  });
+}
+function setTimerGame(val) {
+  cfg.timerGame = val;
+  document.querySelectorAll('#timer-game-group .toggle-btn').forEach(b => {
+    b.classList.toggle('active', parseInt(b.dataset.val) === val);
+  });
+}
+function onPegColorChange(type, val) {
+  if (type === 'color') {
+    cfg.pegColorMatch = val;
+    document.getElementById('peg-color-demo').style.background = val;
+    document.getElementById('peg-color-label').textContent = val;
+  } else {
+    cfg.pegPosMatch = val;
+    document.getElementById('peg-pos-demo').style.background = val;
+    document.getElementById('peg-pos-label').textContent = val;
+  }
+}
+
+// ===== READ SETTINGS =====
+function readSettings() {
+  cfg.numColors = parseInt(document.getElementById('s-colors').value);
+  cfg.codeLength = parseInt(document.getElementById('s-length').value);
+  cfg.maxAttempts = parseInt(document.getElementById('s-attempts').value);
+}
+
+// ===== SAVE / LOAD SETTINGS =====
+function saveSettings() {
+  readSettings();
+  const snap = {
+    numColors: cfg.numColors,
+    codeLength: cfg.codeLength,
+    maxAttempts: cfg.maxAttempts,
+    allowRepeat: cfg.allowRepeat,
+    pegColorMatch: cfg.pegColorMatch,
+    pegPosMatch: cfg.pegPosMatch,
+    layout: cfg.layout,
+    timerTurn: cfg.timerTurn,
+    timerGame: cfg.timerGame,
+  };
+  localStorage.setItem('mastermind_settings', JSON.stringify(snap));
+  // visual feedback
+  const btn = document.getElementById('btnSave');
+  btn.textContent = '✅ ULOŽENÉ';
+  setTimeout(() => btn.textContent = '💾 ULOŽIŤ', 1500);
+}
+
+function loadSettings() {
+  const raw = localStorage.getItem('mastermind_settings');
+  if (!raw) return;
+  try {
+    const s = JSON.parse(raw);
+    // apply to cfg
+    cfg.numColors    = s.numColors    ?? cfg.numColors;
+    cfg.codeLength   = s.codeLength   ?? cfg.codeLength;
+    cfg.maxAttempts  = s.maxAttempts  ?? cfg.maxAttempts;
+    cfg.allowRepeat  = s.allowRepeat  ?? cfg.allowRepeat;
+    cfg.pegColorMatch= s.pegColorMatch?? cfg.pegColorMatch;
+    cfg.pegPosMatch  = s.pegPosMatch  ?? cfg.pegPosMatch;
+    cfg.layout       = s.layout       ?? cfg.layout;
+    cfg.timerTurn    = s.timerTurn    ?? cfg.timerTurn;
+    cfg.timerGame    = s.timerGame    ?? cfg.timerGame;
+    // apply to UI
+    document.getElementById('s-colors').value = cfg.numColors;
+    document.getElementById('v-colors').textContent = cfg.numColors;
+    document.getElementById('s-length').value = cfg.codeLength;
+    document.getElementById('v-length').textContent = cfg.codeLength;
+    document.getElementById('s-attempts').value = cfg.maxAttempts;
+    document.getElementById('v-attempts').textContent = cfg.maxAttempts;
+    setRepeat(cfg.allowRepeat);
+    setLayout(cfg.layout);
+    setTimerTurn(cfg.timerTurn);
+    setTimerGame(cfg.timerGame);
+    // peg colors
+    document.getElementById('peg-color-demo').style.background = cfg.pegColorMatch;
+    document.getElementById('peg-color-label').textContent = cfg.pegColorMatch;
+    document.getElementById('peg-color-picker').value = cfg.pegColorMatch;
+    document.getElementById('peg-pos-demo').style.background = cfg.pegPosMatch;
+    document.getElementById('peg-pos-label').textContent = cfg.pegPosMatch;
+    document.getElementById('peg-pos-picker').value = cfg.pegPosMatch;
+  } catch(e) { console.warn('Failed to load settings', e); }
+}
+
+// ===== GENERATE =====
+function startGenerate() {
+  readSettings();
+  gameColors = ALL_COLORS.slice(0, cfg.numColors);
+
+  showScreen('screen-generate');
+  document.getElementById('genReady').style.display = 'none';
+
+  const gb = document.getElementById('genBalls');
+  gb.innerHTML = '';
+  for (let i = 0; i < cfg.codeLength; i++) {
+    const d = document.createElement('div');
+    d.className = 'gen-ball';
+    d.textContent = '?';
+    d.style.color = 'var(--text)';
+    gb.appendChild(d);
+  }
+
+  // shuffle animation then generate
+  let ticks = 0;
+  const interval = setInterval(() => {
+    gb.querySelectorAll('.gen-ball').forEach(b => {
+      const rc = gameColors[Math.floor(Math.random() * gameColors.length)];
+      b.style.background = rc.hex;
+      b.textContent = '';
+    });
+    ticks++;
+    if (ticks > 12) {
+      clearInterval(interval);
+      generateSecret();
+      gb.querySelectorAll('.gen-ball').forEach(b => {
+        b.style.background = 'var(--bg3)';
+        b.style.animation = 'none';
+        b.textContent = '?';
+      });
+      document.getElementById('genReady').style.display = 'block';
+      setTimeout(() => startGame(), 1100);
+    }
+  }, 120);
+}
+
+function generateSecret() {
+  secret = [];
+  const pool = [...gameColors];
+  if (cfg.allowRepeat) {
+    for (let i = 0; i < cfg.codeLength; i++) {
+      secret.push(gameColors[Math.floor(Math.random() * gameColors.length)]);
+    }
+  } else {
+    const shuffled = pool.sort(() => Math.random() - 0.5);
+    secret = shuffled.slice(0, cfg.codeLength);
+  }
+}
+
+// ===== GAME START =====
+function startGame() {
+  currentRow = 0;  // row 0 = bottom = ťah #1
+  guesses = [];
+  currentGuess = new Array(cfg.codeLength).fill(null);
+  selectedColor = null;
+  gameStartTime = Date.now();
+  turnStartTime = Date.now();
+  turnDurations = [];
+
+  showScreen('screen-game');
+  buildBoard();
+  buildPalette();
+  setupTimers();
+}
+
+// ===== BOARD =====
+function buildBoard() {
+  const board = document.getElementById('boardContainer');
+  board.innerHTML = '';
+
+  // board-inner holds rows; we build them top→bottom (r=maxAttempts-1 at top, r=0 at bottom)
+  // So row r=0 is LAST in DOM = visually at bottom = ťah #1
+  const inner = document.createElement('div');
+  inner.className = 'board-inner';
+  inner.id = 'boardInner';
+
+  for (let r = cfg.maxAttempts - 1; r >= 0; r--) {
+    const row = document.createElement('div');
+    // r=0 is bottom = first active row
+    row.className = 'row' + (r === 0 ? ' active-row' : '');
+    row.id = `row-${r}`;
+
+    const num = document.createElement('div');
+    num.className = 'row-num';
+    // label: r=0 → "1", r=maxAttempts-1 → maxAttempts
+    num.textContent = r + 1;
+    row.appendChild(num);
+
+    const holes = document.createElement('div');
+    holes.className = 'row-holes';
+    for (let c = 0; c < cfg.codeLength; c++) {
+      const hole = document.createElement('div');
+      hole.className = 'hole';
+      hole.id = `hole-${r}-${c}`;
+      hole.dataset.row = r;
+      hole.dataset.col = c;
+      // only allow interaction on active row (protection)
+      hole.addEventListener('click', () => { if (r === currentRow) onHoleClick(r, c); });
+      hole.addEventListener('dragover', e => { if (r === currentRow) e.preventDefault(); });
+      hole.addEventListener('drop', e => { e.preventDefault(); if (r === currentRow) onDropToHole(r, c); });
+      holes.appendChild(hole);
+    }
+    row.appendChild(holes);
+
+    const pegArea = document.createElement('div');
+    pegArea.className = 'peg-area';
+    pegArea.id = `pegs-${r}`;
+    row.appendChild(pegArea);
+
+    inner.appendChild(row);
+  }
+  board.appendChild(inner);
+}
+
+// ===== PALETTE =====
+function buildPalette() {
+  const p = document.getElementById('palette');
+  p.innerHTML = '';
+  gameColors.forEach((col, i) => {
+    const b = document.createElement('div');
+    b.className = 'palette-ball';
+    b.style.background = col.hex;
+    b.title = col.name;
+    b.draggable = true;
+    b.dataset.colorIdx = i;
+    b.addEventListener('click', () => selectColor(i, b));
+    b.addEventListener('dragstart', e => onDragStart(e, i));
+    b.addEventListener('dragend', onDragEnd);
+    p.appendChild(b);
+  });
+  // eraser
+  const er = document.createElement('div');
+  er.className = 'palette-eraser';
+  er.title = 'Vymazať';
+  er.textContent = '✕';
+  er.addEventListener('click', () => {
+    selectedColor = null;
+    document.querySelectorAll('.palette-ball').forEach(b => b.classList.remove('selected'));
+  });
+  p.appendChild(er);
+}
+
+let draggingColorIdx = null;
+function onDragStart(e, idx) {
+  draggingColorIdx = idx;
+  const ghost = document.getElementById('dragGhost');
+  ghost.style.background = gameColors[idx].hex;
+  ghost.style.display = 'block';
+  e.dataTransfer.effectAllowed = 'copy';
+  e.dataTransfer.setDragImage(document.createElement('div'), 0, 0);
+}
+function onDragEnd() {
+  document.getElementById('dragGhost').style.display = 'none';
+  draggingColorIdx = null;
+}
+document.addEventListener('dragover', e => {
+  const ghost = document.getElementById('dragGhost');
+  if (ghost.style.display === 'block') {
+    ghost.style.left = e.clientX + 'px';
+    ghost.style.top = e.clientY + 'px';
+  }
+});
+function onDropToHole(r, c) {
+  if (draggingColorIdx === null) return;
+  placeColor(r, c, draggingColorIdx);
+}
+
+function selectColor(idx, el) {
+  selectedColor = idx;
+  document.querySelectorAll('.palette-ball').forEach(b => b.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+function onHoleClick(r, c) {
+  if (r !== currentRow) return;
+  if (selectedColor === null) return;
+  placeColor(r, c, selectedColor);
+}
+
+function placeColor(r, c, colorIdx) {
+  if (r !== currentRow) return;
+  currentGuess[c] = colorIdx;
+  const hole = document.getElementById(`hole-${r}-${c}`);
+  hole.style.background = gameColors[colorIdx].hex;
+  hole.classList.add('filled');
+}
+
+function clearCurrentRow() {
+  currentGuess = new Array(cfg.codeLength).fill(null);
+  for (let c = 0; c < cfg.codeLength; c++) {
+    const hole = document.getElementById(`hole-${currentRow}-${c}`);
+    hole.style.background = '';
+    hole.classList.remove('filled');
+  }
+}
+
+// ===== CONFIRM GUESS =====
+function confirmGuess() {
+  if (currentGuess.some(v => v === null)) {
+    // shake
+    const row = document.getElementById(`row-${currentRow}`);
+    row.style.animation = 'none';
+    row.offsetHeight;
+    row.style.animation = 'shake 0.4s ease';
+    return;
+  }
+
+  const result = evaluate(currentGuess);
+  renderPegs(currentRow, result);
+  guesses.push({ guess: [...currentGuess], result });
+
+  // record turn duration
+  if (turnStartTime) {
+    turnDurations.push(Date.now() - turnStartTime);
+    turnStartTime = Date.now();
+  }
+
+  stopTurnTimer();
+
+  if (result.pos === cfg.codeLength) {
+    setTimeout(() => endGame(true), 600);
+    return;
+  }
+
+  const prevRow = currentRow;
+  currentRow++;
+  if (currentRow >= cfg.maxAttempts) {
+    setTimeout(() => endGame(false), 600);
+    return;
+  }
+
+  // mark prev row as done (D: compact + fade)
+  const prevEl = document.getElementById(`row-${prevRow}`);
+  prevEl.classList.remove('active-row');
+  prevEl.classList.add('done-row');
+
+  // activate next row (one above in DOM = higher index)
+  document.getElementById(`row-${currentRow}`).classList.add('active-row');
+
+  currentGuess = new Array(cfg.codeLength).fill(null);
+  startTurnTimer();
+}
+
+// ===== EVALUATE =====
+function evaluate(guess) {
+  let pos = 0, col = 0;
+  const sCount = {}, gCount = {};
+
+  for (let i = 0; i < cfg.codeLength; i++) {
+    const gh = gameColors[guess[i]].hex;
+    const sh = secret[i].hex;
+    if (gh === sh) {
+      pos++;
+    } else {
+      sCount[sh] = (sCount[sh] || 0) + 1;
+      gCount[gh] = (gCount[gh] || 0) + 1;
+    }
+  }
+  Object.keys(gCount).forEach(h => {
+    col += Math.min(gCount[h], sCount[h] || 0);
+  });
+  return { pos, col };
+}
+
+// ===== RENDER PEGS =====
+function renderPegs(rowIdx, result) {
+  const area = document.getElementById(`pegs-${rowIdx}`);
+  area.innerHTML = '';
+  const total = cfg.codeLength;
+  // only filled pegs — no blanks
+  const pegs = [];
+  for (let i = 0; i < result.pos; i++) pegs.push(cfg.pegPosMatch);
+  for (let i = 0; i < result.col; i++) pegs.push(cfg.pegColorMatch);
+
+  function applyPegStyle(el, clr) {
+    if (clr) {
+      el.style.background = clr;
+      el.style.border = '1.5px solid rgba(255,255,255,0.4)';
+      el.style.boxShadow = `0 0 5px 2px ${clr}88, inset 0 1px 2px rgba(255,255,255,0.4)`;
+    }
+  }
+
+  if (cfg.layout === 'easy') {
+    const cont = document.createElement('div');
+    cont.className = 'pegs-easy';
+    pegs.forEach((clr, i) => {
+      const p = document.createElement('div');
+      p.className = 'peg-easy';
+      applyPegStyle(p, clr);
+      setTimeout(() => cont.appendChild(p), i * 60);
+    });
+    area.appendChild(cont);
+  } else {
+    const cont = document.createElement('div');
+    cont.className = 'pegs-hard';
+    const cols = Math.ceil(Math.sqrt(total));
+    cont.style.gridTemplateColumns = `repeat(${cols}, 10px)`;
+    const shuffled = [...pegs].sort(() => Math.random() - 0.5);
+    shuffled.forEach((clr, i) => {
+      const p = document.createElement('div');
+      p.className = 'peg-hard';
+      applyPegStyle(p, clr);
+      setTimeout(() => cont.appendChild(p), i * 60);
+    });
+    area.appendChild(cont);
+  }
+}
+
+// ===== GIVE UP =====
+function giveUp() {
+  stopAllTimers();
+  endGame(false);
+}
+
+// ===== END GAME =====
+function endGame(won) {
+  stopAllTimers();
+  recordGame(won, guesses.length);
+  showScreen('screen-end');
+
+  document.getElementById('endEmoji').textContent = won ? '🏆' : '💀';
+  document.getElementById('endTitle').textContent = won ? 'VÍŤAZ!' : 'PREHRA';
+  document.getElementById('endSub').textContent = won
+    ? `Uhádol si za ${guesses.length} pokus${guesses.length === 1 ? '' : guesses.length < 5 ? 'y' : 'ov'}!`
+    : `Tajný kód bol nasledovný:`;
+
+  const sec = document.getElementById('endSecret');
+  sec.innerHTML = '';
+  secret.forEach((col, i) => {
+    const h = document.createElement('div');
+    h.className = 'secret-hole revealed';
+    h.style.background = col.hex;
+    h.style.animationDelay = (i * 0.12) + 's';
+    sec.appendChild(h);
+  });
+
+  if (won) launchConfetti();
+}
+
+// ===== CONFETTI =====
+function launchConfetti() {
+  const colors = ['#e74c3c','#f1c40f','#2ecc71','#3498db','#9b59b6','#e67e22'];
+  for (let i = 0; i < 60; i++) {
+    setTimeout(() => {
+      const c = document.createElement('div');
+      c.className = 'confetti-piece';
+      c.style.left = Math.random() * 100 + 'vw';
+      c.style.top = '-20px';
+      c.style.background = colors[Math.floor(Math.random() * colors.length)];
+      c.style.width = (Math.random() * 10 + 6) + 'px';
+      c.style.height = (Math.random() * 10 + 6) + 'px';
+      c.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+      c.style.animationDuration = (Math.random() * 2 + 1.5) + 's';
+      document.body.appendChild(c);
+      setTimeout(() => c.remove(), 4000);
+    }, i * 60);
+  }
+}
+
+// ===== TIMERS =====
+function formatTime(s) {
+  if (s < 0) return '∞';
+  const m = Math.floor(s / 60);
+  const sec = s % 60;
+  return m > 0 ? `${m}:${sec.toString().padStart(2,'0')}` : `${sec}s`;
+}
+
+function setupTimers() {
+  const ttBox = document.getElementById('timer-turn-box');
+  const tgBox = document.getElementById('timer-game-box');
+
+  if (cfg.timerTurn !== 0 && cfg.timerTurn !== -1) {
+    ttBox.style.display = 'block';
+    startTurnTimer();
+  } else if (cfg.timerTurn === -1) {
+    ttBox.style.display = 'block';
+    document.getElementById('timer-turn-val').textContent = '∞';
+  } else {
+    ttBox.style.display = 'none';
+  }
+
+  if (cfg.timerGame !== 0 && cfg.timerGame !== -1) {
+    tgBox.style.display = 'block';
+    gameTimeLeft = cfg.timerGame;
+    document.getElementById('timer-game-val').textContent = formatTime(gameTimeLeft);
+    gameTimerInterval = setInterval(() => {
+      gameTimeLeft--;
+      document.getElementById('timer-game-val').textContent = formatTime(gameTimeLeft);
+      const box = document.getElementById('timer-game-box');
+      if (gameTimeLeft <= 30) box.classList.add('warning');
+      if (gameTimeLeft <= 0) { stopAllTimers(); endGame(false); }
+    }, 1000);
+  } else if (cfg.timerGame === -1) {
+    tgBox.style.display = 'block';
+    document.getElementById('timer-game-val').textContent = '∞';
+  } else {
+    tgBox.style.display = 'none';
+  }
+}
+
+function startTurnTimer() {
+  if (cfg.timerTurn <= 0) return;
+  turnTimeLeft = cfg.timerTurn;
+  document.getElementById('timer-turn-val').textContent = formatTime(turnTimeLeft);
+  stopTurnTimer();
+  turnTimerInterval = setInterval(() => {
+    turnTimeLeft--;
+    document.getElementById('timer-turn-val').textContent = formatTime(turnTimeLeft);
+    const box = document.getElementById('timer-turn-box');
+    if (turnTimeLeft <= 10) box.classList.add('warning');
+    else box.classList.remove('warning');
+    if (turnTimeLeft <= 0) {
+      stopTurnTimer();
+      // auto-confirm with empties or skip
+      autoSkipTurn();
+    }
+  }, 1000);
+}
+
+function autoSkipTurn() {
+  // fill empty slots with random and confirm
+  for (let c = 0; c < cfg.codeLength; c++) {
+    if (currentGuess[c] === null) {
+      currentGuess[c] = Math.floor(Math.random() * gameColors.length);
+      const hole = document.getElementById(`hole-${currentRow}-${c}`);
+      hole.style.background = gameColors[currentGuess[c]].hex;
+      hole.classList.add('filled');
+    }
+  }
+  setTimeout(() => confirmGuess(), 300);
+}
+
+function stopTurnTimer() {
+  clearInterval(turnTimerInterval);
+  turnTimerInterval = null;
+}
+function stopAllTimers() {
+  stopTurnTimer();
+  clearInterval(gameTimerInterval);
+  gameTimerInterval = null;
+}
+
+// ===== SHAKE ANIMATION =====
+const shakeStyle = document.createElement('style');
+shakeStyle.textContent = `
+@keyframes shake {
+  0%,100%{transform:translateX(0)}
+  20%{transform:translateX(-6px)}
+  40%{transform:translateX(6px)}
+  60%{transform:translateX(-4px)}
+  80%{transform:translateX(4px)}
+}`;
+document.head.appendChild(shakeStyle);
+
+// ===== INIT =====
+initSplashBalls();
+loadSettings();
+// load saved skin
+const savedSkin = localStorage.getItem('mastermind_skin') || 'classic';
+setSkin(savedSkin);
+</script>
+</body>
+</html>

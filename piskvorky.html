@@ -1,0 +1,1076 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Piškvorky</title>
+<style>
+/* ===== THEMES ===== */
+body.theme-classic { --bg:#f5f0e8;--bg2:#ede6d6;--bg3:#d6cdb8;--text:#2c2416;--text2:#6b5d3f;--accent:#8b6914;--shadow:rgba(0,0,0,0.18);--btn-bg:#8b6914;--btn-text:#fff8e7;--btn-hover:#b8860b;--border:#a89060;--grid-line:#c8bc9e;--x-color:#e74c3c;--o-color:#2980b9; }
+body.theme-dark    { --bg:#1a1a2e;--bg2:#16213e;--bg3:#0f3460;--text:#e0d7c6;--text2:#a89878;--accent:#e2b04a;--shadow:rgba(0,0,0,0.5);--btn-bg:#e2b04a;--btn-text:#1a1208;--btn-hover:#f0c060;--border:#3a4a6a;--grid-line:#2a3a5a;--x-color:#e74c3c;--o-color:#29b6d2; }
+body.theme-ocean   { --bg:#0d1b2a;--bg2:#1b2a3b;--bg3:#1e3a4f;--text:#cde8f5;--text2:#7fb8d4;--accent:#00cfff;--shadow:rgba(0,0,0,0.5);--btn-bg:#00cfff;--btn-text:#0d1b2a;--btn-hover:#33daff;--border:#1e3a5f;--grid-line:#0a2a40;--x-color:#ff6b6b;--o-color:#00cfff; }
+body.theme-forest  { --bg:#0f1f14;--bg2:#172a1c;--bg3:#1e3826;--text:#d4edda;--text2:#7db88a;--accent:#ffd700;--shadow:rgba(0,0,0,0.5);--btn-bg:#4caf82;--btn-text:#0f1f14;--btn-hover:#5dcf9a;--border:#2a4a32;--grid-line:#123018;--x-color:#ffd700;--o-color:#4caf82; }
+body.theme-terra   { --bg:#2a1510;--bg2:#3a1f18;--bg3:#4a2820;--text:#f5e6d8;--text2:#c09078;--accent:#d96b51;--shadow:rgba(0,0,0,0.5);--btn-bg:#c0533a;--btn-text:#fff;--btn-hover:#d96b51;--border:#6a3020;--grid-line:#4a1a10;--x-color:#d96b51;--o-color:#f5e6d8; }
+body.theme-tasraac { --bg:#1e2530;--bg2:#2a3340;--bg3:#0f3460;--text:#f4f6f9;--text2:#9ab0c8;--accent:#29b6d2;--shadow:rgba(0,0,0,0.5);--btn-bg:#29b6d2;--btn-text:#1e2530;--btn-hover:#1ea0b9;--border:#3a4a5a;--grid-line:#1a2a3a;--x-color:#c0533a;--o-color:#29b6d2; }
+
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--text);font-family:'Segoe UI',Arial,sans-serif;min-height:100vh;display:flex;align-items:center;justify-content:center;transition:background 0.4s,color 0.4s;}
+
+.screen{display:none;width:100%;max-width:560px;padding:16px;}
+.screen.active{display:flex;flex-direction:column;align-items:center;}
+
+/* SPLASH */
+.splash-logo{font-size:2.8rem;font-weight:900;letter-spacing:5px;color:var(--accent);text-shadow:2px 4px 8px var(--shadow);margin-bottom:6px;text-align:center;}
+.splash-sub{font-size:0.85rem;color:var(--text2);letter-spacing:3px;margin-bottom:28px;}
+.splash-symbols{display:flex;gap:18px;margin-bottom:32px;animation:floatSym 2s ease-in-out infinite alternate;}
+@keyframes floatSym{from{transform:translateY(0)}to{transform:translateY(-8px)}}
+.sym-x{font-size:3rem;font-weight:900;color:var(--x-color);text-shadow:0 0 16px var(--x-color)44;}
+.sym-o{font-size:3rem;font-weight:900;color:var(--o-color);text-shadow:0 0 16px var(--o-color)44;}
+
+/* BUTTONS */
+.btn{background:var(--btn-bg);color:var(--btn-text);border:none;border-radius:10px;padding:11px 28px;font-size:0.95rem;font-weight:700;letter-spacing:1.5px;cursor:pointer;margin:5px;transition:background 0.2s,transform 0.1s,box-shadow 0.2s;box-shadow:0 4px 12px var(--shadow);}
+.btn:hover{background:var(--btn-hover);transform:translateY(-2px);box-shadow:0 6px 16px var(--shadow);}
+.btn:active{transform:translateY(0);}
+.btn.secondary{background:transparent;color:var(--accent);border:2px solid var(--accent);}
+.btn.secondary:hover{background:var(--accent);color:var(--btn-text);}
+.btn.small{padding:6px 16px;font-size:0.78rem;}
+.btn.danger{background:#c0392b;color:#fff;}
+.btn.danger:hover{background:#e74c3c;}
+
+/* SKIN BTNS */
+.skin-btn{width:34px;height:34px;border-radius:50%;border:2px solid var(--border);background:var(--bg2);cursor:pointer;font-size:0.95rem;display:flex;align-items:center;justify-content:center;transition:all 0.2s;color:var(--text);}
+.skin-btn:hover{transform:scale(1.15);border-color:var(--accent);}
+.skin-btn.active{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent);}
+.skin-btn.tasraac-btn{background:#1e2530;border-color:#29b6d2;}
+
+/* PANEL */
+.panel{background:var(--bg2);border:2px solid var(--border);border-radius:16px;padding:22px;width:100%;box-shadow:0 8px 32px var(--shadow);}
+.panel-title{font-size:1.3rem;font-weight:800;color:var(--accent);letter-spacing:3px;text-align:center;margin-bottom:18px;}
+
+/* SETTINGS */
+.setting-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;gap:10px;}
+.setting-label{font-size:0.84rem;font-weight:600;color:var(--text2);min-width:130px;}
+.setting-value{font-weight:700;color:var(--accent);min-width:32px;text-align:center;}
+.slider{-webkit-appearance:none;appearance:none;flex:1;height:6px;border-radius:3px;background:var(--bg3);outline:none;}
+.slider::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--accent);cursor:pointer;box-shadow:0 2px 6px var(--shadow);}
+.toggle-row{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;}
+.toggle-btn{background:var(--bg3);border:2px solid var(--border);border-radius:8px;padding:4px 11px;font-size:0.75rem;font-weight:700;cursor:pointer;color:var(--text2);transition:all 0.2s;}
+.toggle-btn.active{background:var(--accent);color:var(--btn-text);border-color:var(--accent);}
+.divider{border:none;border-top:1px solid var(--border);margin:12px 0;}
+
+/* GAME SCREEN */
+.game-header{display:flex;justify-content:space-between;align-items:center;width:100%;margin-bottom:10px;}
+.game-title{font-size:1rem;font-weight:800;color:var(--accent);letter-spacing:2px;}
+.turn-indicator{display:flex;align-items:center;gap:8px;background:var(--bg2);border:2px solid var(--border);border-radius:10px;padding:6px 14px;font-size:0.82rem;font-weight:700;}
+.turn-sym{font-size:1.2rem;font-weight:900;}
+
+/* CANVAS WRAPPER */
+.canvas-wrap{position:relative;width:100%;border-radius:14px;overflow:hidden;background:var(--bg2);border:2px solid var(--border);box-shadow:0 8px 32px var(--shadow);cursor:crosshair;touch-action:none;}
+#gameCanvas{display:block;width:100%;height:100%;}
+
+/* GAME ACTIONS */
+.game-actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;justify-content:center;}
+
+/* STATUS */
+.status-bar{text-align:center;font-size:0.82rem;color:var(--text2);margin-top:6px;min-height:20px;font-style:italic;}
+
+/* STATS */
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:16px;}
+.stat-card{background:var(--bg3);border-radius:10px;padding:11px 13px;text-align:center;}
+.stat-val{font-size:1.7rem;font-weight:900;color:var(--accent);}
+.stat-lbl{font-size:0.65rem;color:var(--text2);letter-spacing:1.5px;text-transform:uppercase;margin-top:2px;}
+.dist-bar-wrap{display:flex;align-items:center;gap:8px;margin-bottom:5px;}
+.dist-bar-lbl{font-size:0.68rem;color:var(--text2);min-width:14px;text-align:right;}
+.dist-bar-outer{flex:1;background:var(--bg3);border-radius:4px;height:13px;overflow:hidden;}
+.dist-bar-inner{height:100%;background:var(--accent);border-radius:4px;transition:width 0.5s ease;}
+.dist-bar-cnt{font-size:0.68rem;color:var(--text2);min-width:18px;}
+
+/* HISTORY */
+.hist-card{background:var(--bg3);border-radius:10px;padding:9px 11px;margin-bottom:7px;border-left:3px solid var(--border);font-size:0.76rem;}
+.hist-card.win{border-left-color:#4caf82;}
+.hist-card.loss{border-left-color:#e74c3c;}
+.hist-card.draw{border-left-color:#f1c40f;}
+.hist-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:3px;}
+.hist-result{font-weight:800;font-size:0.82rem;}
+.hist-result.win{color:#4caf82;}
+.hist-result.loss{color:#e74c3c;}
+.hist-result.draw{color:#f1c40f;}
+.hist-date{font-size:0.65rem;color:var(--text2);}
+.hist-chips{display:flex;gap:4px;flex-wrap:wrap;margin-top:3px;}
+.hist-chip{background:var(--bg2);border:1px solid var(--border);border-radius:6px;padding:2px 6px;font-size:0.62rem;color:var(--text2);white-space:nowrap;}
+.hist-chip.accent{color:var(--accent);border-color:var(--accent);}
+
+/* END SCREEN */
+.end-emoji{font-size:3.5rem;margin-bottom:6px;}
+.end-title{font-size:1.6rem;font-weight:900;color:var(--accent);margin-bottom:4px;letter-spacing:3px;}
+.end-sub{font-size:0.88rem;color:var(--text2);margin-bottom:18px;}
+
+/* CONFETTI */
+.confetti-piece{position:fixed;pointer-events:none;z-index:999;animation:fall linear forwards;}
+@keyframes fall{0%{transform:translateY(-20px) rotate(0deg);opacity:1}100%{transform:translateY(100vh) rotate(720deg);opacity:0}}
+
+/* GENERATE */
+.gen-text{font-size:1rem;color:var(--text2);letter-spacing:2px;margin-bottom:8px;}
+</style>
+</head>
+<body class="theme-classic">
+
+<!-- SPLASH -->
+<div class="screen active" id="screen-splash">
+  <div class="splash-logo">PIŠKVORKY</div>
+  <div class="splash-sub">LOGICKÁ HRA</div>
+  <div class="splash-symbols">
+    <span class="sym-x">✕</span>
+    <span style="font-size:2rem;color:var(--text2);align-self:center;">vs</span>
+    <span class="sym-o">○</span>
+  </div>
+
+  <div style="display:flex;gap:7px;margin-bottom:22px;flex-wrap:wrap;justify-content:center;">
+    <button class="skin-btn active" data-theme="classic"  onclick="setSkin('classic')"  title="Classic">☀️</button>
+    <button class="skin-btn"        data-theme="dark"     onclick="setSkin('dark')"     title="Dark">🌙</button>
+    <button class="skin-btn"        data-theme="ocean"    onclick="setSkin('ocean')"    title="Ocean">🌊</button>
+    <button class="skin-btn"        data-theme="forest"   onclick="setSkin('forest')"   title="Forest">🌿</button>
+    <button class="skin-btn"        data-theme="terra"    onclick="setSkin('terra')"    title="Terra">🔥</button>
+    <button class="skin-btn tasraac-btn" data-theme="tasraac" onclick="setSkin('tasraac')" title="Tasraac">
+      <svg width="13" height="13" viewBox="0 0 44 44">
+        <circle cx="22" cy="22" r="5" fill="#c0533a"/>
+        <circle cx="7"  cy="7"  r="3" fill="#29b6d2" opacity=".9"/>
+        <circle cx="37" cy="7"  r="3" fill="#4caf82" opacity=".9"/>
+        <circle cx="7"  cy="37" r="2.5" fill="#c0533a" opacity=".65"/>
+        <circle cx="37" cy="37" r="2.5" fill="#c0533a" opacity=".65"/>
+        <circle cx="22" cy="41" r="2" fill="#29b6d2" opacity=".5"/>
+      </svg>
+    </button>
+  </div>
+
+  <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;">
+    <button class="btn" onclick="showScreen('screen-settings')">🎮 NOVÁ HRA</button>
+    <button class="btn secondary" onclick="showScreen('screen-stats')">📊 ŠTATISTIKY</button>
+  </div>
+</div>
+
+<!-- SETTINGS -->
+<div class="screen" id="screen-settings">
+  <div class="panel">
+    <div class="panel-title">⚙️ NASTAVENIA</div>
+
+    <div class="setting-row">
+      <span class="setting-label">Mód hry</span>
+      <div class="toggle-row">
+        <button class="toggle-btn active" id="mode-single" onclick="setMode('single')">1 HRÁČ</button>
+        <button class="toggle-btn" id="mode-multi" onclick="setMode('multi')">2 HRÁČI</button>
+      </div>
+    </div>
+
+    <div id="ai-row" class="setting-row">
+      <span class="setting-label">Obtiažnosť AI</span>
+      <div class="toggle-row">
+        <button class="toggle-btn active" id="ai-easy"   onclick="setAI('easy')">ĽAHKÁ</button>
+        <button class="toggle-btn"        id="ai-medium" onclick="setAI('medium')">STREDNÁ</button>
+        <button class="toggle-btn"        id="ai-hard"   onclick="setAI('hard')">ŤAŽKÁ</button>
+      </div>
+    </div>
+
+    <div id="side-row" class="setting-row">
+      <span class="setting-label">Poradie</span>
+      <div class="toggle-row">
+        <button class="toggle-btn active" id="order-first"  onclick="setOrder('first')">PRVÝ</button>
+        <button class="toggle-btn"        id="order-second" onclick="setOrder('second')">DRUHÝ</button>
+        <button class="toggle-btn"        id="order-random" onclick="setOrder('random')">🎲</button>
+      </div>
+    </div>
+
+    <div id="sym-row" class="setting-row">
+      <span class="setting-label">Môj znak</span>
+      <div class="toggle-row" id="sym-group">
+        <button class="toggle-btn active" data-sym="X"  onclick="setPlayerSym('X')">✕</button>
+        <button class="toggle-btn"        data-sym="O"  onclick="setPlayerSym('O')">○</button>
+        <button class="toggle-btn"        data-sym="△"  onclick="setPlayerSym('△')">△</button>
+        <button class="toggle-btn"        data-sym="★"  onclick="setPlayerSym('★')">★</button>
+        <button class="toggle-btn"        data-sym="♦"  onclick="setPlayerSym('♦')">♦</button>
+        <button class="toggle-btn"        data-sym="♠"  onclick="setPlayerSym('♠')">♠</button>
+      </div>
+    </div>
+
+    <hr class="divider">
+
+    <div class="setting-row">
+      <span class="setting-label">Mriežka</span>
+      <div class="toggle-row">
+        <button class="toggle-btn" id="grid-3"  onclick="setGrid(3)">3×3</button>
+        <button class="toggle-btn" id="grid-5"  onclick="setGrid(5)">5×5</button>
+        <button class="toggle-btn active" id="grid-10" onclick="setGrid(10)">10×10</button>
+        <button class="toggle-btn" id="grid-15" onclick="setGrid(15)">15×15</button>
+        <button class="toggle-btn" id="grid-20" onclick="setGrid(20)">20×20</button>
+        <button class="toggle-btn" id="grid-inf" onclick="setGrid(0)">∞</button>
+      </div>
+    </div>
+
+    <div class="setting-row">
+      <span class="setting-label">Výhra (v rade)</span>
+      <input type="range" class="slider" id="s-win" min="3" max="7" value="5"
+        oninput="document.getElementById('v-win').textContent=this.value;cfg.winLen=+this.value">
+      <span class="setting-value" id="v-win">5</span>
+    </div>
+
+    <hr class="divider">
+
+    <div class="setting-row">
+      <span class="setting-label">Časovač na ťah</span>
+      <div class="toggle-row" id="timer-group">
+        <button class="toggle-btn active" data-val="0"  onclick="setTimer(0)">OFF</button>
+        <button class="toggle-btn" data-val="10" onclick="setTimer(10)">10s</button>
+        <button class="toggle-btn" data-val="30" onclick="setTimer(30)">30s</button>
+        <button class="toggle-btn" data-val="60" onclick="setTimer(60)">60s</button>
+      </div>
+    </div>
+
+    <div style="display:flex;justify-content:center;gap:9px;margin-top:18px;flex-wrap:wrap;">
+      <button class="btn secondary small" onclick="showScreen('screen-splash')">← SPÄŤ</button>
+      <button class="btn secondary small" onclick="saveSettings()" id="btnSave">💾 ULOŽIŤ</button>
+      <button class="btn" onclick="startGame()">HRAŤ →</button>
+    </div>
+  </div>
+</div>
+
+<!-- GAME -->
+<div class="screen" id="screen-game">
+  <div class="game-header">
+    <div class="game-title">PIŠKVORKY</div>
+    <div class="turn-indicator">
+      <span id="turnSymbol" class="turn-sym">✕</span>
+      <span id="turnLabel" style="font-size:0.75rem;color:var(--text2)">na ťahu</span>
+      <span id="timerDisplay" style="display:none;color:var(--accent);font-size:0.78rem;"></span>
+    </div>
+  </div>
+
+  <div class="canvas-wrap" id="canvasWrap">
+    <canvas id="gameCanvas"></canvas>
+  </div>
+
+  <div class="status-bar" id="statusBar"></div>
+
+  <div class="game-actions">
+    <button class="btn small" onclick="undoMove()">↩ SPÄŤ</button>
+    <button class="btn small secondary" onclick="showScreen('screen-settings')">⚙️</button>
+    <button class="btn small danger" onclick="confirmNewGame()">🔄 NOVÁ</button>
+  </div>
+</div>
+
+<!-- END -->
+<div class="screen" id="screen-end">
+  <div class="end-emoji" id="endEmoji"></div>
+  <div class="end-title" id="endTitle"></div>
+  <div class="end-sub"   id="endSub"></div>
+  <div style="display:flex;gap:9px;flex-wrap:wrap;justify-content:center;">
+    <button class="btn" onclick="startGame()">🔄 HRAŤ ZNOVA</button>
+    <button class="btn secondary" onclick="showScreen('screen-settings')">⚙️ NASTAVENIA</button>
+    <button class="btn secondary" onclick="showScreen('screen-splash')">🏠 MENU</button>
+  </div>
+</div>
+
+<!-- STATS -->
+<div class="screen" id="screen-stats">
+  <div class="panel">
+    <div class="panel-title">📊 ŠTATISTIKY</div>
+    <div id="statsContent"></div>
+    <div style="display:flex;gap:9px;justify-content:center;margin-top:18px;flex-wrap:wrap;">
+      <button class="btn secondary small" onclick="showScreen('screen-splash')">← MENU</button>
+      <button class="btn danger small" onclick="resetStats()">🗑 RESET</button>
+    </div>
+  </div>
+</div>
+
+<!-- HISTORY -->
+<div class="screen" id="screen-history">
+  <div class="panel" style="max-width:540px;width:100%;">
+    <div class="panel-title">📋 ZOZNAM HIER</div>
+    <div style="display:flex;gap:6px;margin-bottom:11px;justify-content:center;flex-wrap:wrap;">
+      <button class="toggle-btn active" id="hf-all"    onclick="setHistFilter('all')">VŠETKY</button>
+      <button class="toggle-btn"        id="hf-wins"   onclick="setHistFilter('wins')">VÝHRY</button>
+      <button class="toggle-btn"        id="hf-losses" onclick="setHistFilter('losses')">PREHRY</button>
+      <button class="toggle-btn"        id="hf-draws"  onclick="setHistFilter('draws')">REMÍZY</button>
+    </div>
+    <div id="historyList" style="max-height:64vh;overflow-y:auto;"></div>
+    <div style="display:flex;gap:9px;justify-content:center;margin-top:13px;flex-wrap:wrap;">
+      <button class="btn secondary small" onclick="showScreen('screen-stats')">← ŠTATISTIKY</button>
+      <button class="btn secondary small" onclick="showScreen('screen-splash')">🏠 MENU</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// CONFIG
+// ============================================================
+let cfg = {
+  mode: 'single',       // 'single' | 'multi'
+  ai: 'easy',           // 'easy' | 'medium' | 'hard'
+  playerSide: 'X',      // resolved at game start (after random)
+  playerSym: 'X',       // player's chosen symbol
+  order: 'first',       // 'first' | 'second' | 'random'
+  gridSize: 10,         // 0 = infinite
+  winLen: 5,
+  timer: 0,
+};
+
+// ============================================================
+// GAME STATE
+// ============================================================
+let board = {};          // key: "r,c" => 'X' | 'O'
+let currentPlayer = 'X';
+let gameOver = false;
+let moveHistory = [];
+let gameStartTime = null;
+let turnStartTime  = null;
+let turnDurations  = [];
+let winCells = [];
+let currentSkin = 'classic';
+let histFilter = 'all';
+
+// Canvas / viewport
+let cellSize = 40;
+let offsetX = 0, offsetY = 0;   // pan offset in px
+let isPanning = false;
+let panStart = {x:0,y:0,ox:0,oy:0};
+let pendingClick = null;
+let timerInterval = null;
+let timerLeft = 0;
+let aiThinking = false;
+
+// ============================================================
+// SKIN
+// ============================================================
+function setSkin(skin) {
+  ['classic','dark','ocean','forest','terra','tasraac'].forEach(t => document.body.classList.remove('theme-'+t));
+  document.body.classList.add('theme-'+skin);
+  currentSkin = skin;
+  document.querySelectorAll('.skin-btn').forEach(b => b.classList.toggle('active', b.dataset.theme === skin));
+  localStorage.setItem('pisk_skin', skin);
+  if (!gameOver && Object.keys(board).length > 0) drawBoard();
+}
+
+// ============================================================
+// SCREENS
+// ============================================================
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if (id === 'screen-stats') renderStats();
+  if (id === 'screen-history') renderHistory();
+  if (id === 'screen-game') { setTimeout(resizeCanvas, 50); }
+}
+
+// ============================================================
+// SETTINGS UI
+// ============================================================
+function setMode(m) {
+  cfg.mode = m;
+  ['single','multi'].forEach(k => document.getElementById('mode-'+k).classList.toggle('active', k===m));
+  document.getElementById('ai-row').style.display   = m==='single' ? '' : 'none';
+  document.getElementById('side-row').style.display = m==='single' ? '' : 'none';
+  // sym-row always visible — player 1 picks symbol, player 2 gets a different one
+}
+function setAI(a) {
+  cfg.ai = a;
+  ['easy','medium','hard'].forEach(k => document.getElementById('ai-'+k).classList.toggle('active', k===a));
+}
+function setOrder(o) {
+  cfg.order = o;
+  ['first','second','random'].forEach(k => document.getElementById('order-'+k).classList.toggle('active', k===o));
+}
+function setPlayerSym(sym) {
+  cfg.playerSym = sym;
+  document.querySelectorAll('#sym-group .toggle-btn').forEach(b => b.classList.toggle('active', b.dataset.sym === sym));
+}
+function getAISym(playerSym) {
+  // AI gets a different symbol — pick from pool excluding player's
+  const pool = ['X','O','△','★','♦','♠'];
+  // prefer O if player is X, X if player is O, else first available
+  const preferred = playerSym === 'X' ? 'O' : playerSym === 'O' ? 'X' : pool.find(s => s !== playerSym);
+  return preferred;
+}
+function setGrid(n) {
+  cfg.gridSize = n;
+  ['3','5','10','15','20','inf'].forEach(k => document.getElementById('grid-'+k).classList.toggle('active', String(n===(k==='inf'?0:+k))==='true' || (k==='inf'&&n===0)));
+  // clamp winLen
+  if (n > 0 && cfg.winLen > n) { cfg.winLen = n; document.getElementById('s-win').value = n; document.getElementById('v-win').textContent = n; }
+}
+function setTimer(t) {
+  cfg.timer = t;
+  document.querySelectorAll('#timer-group .toggle-btn').forEach(b => b.classList.toggle('active', +b.dataset.val===t));
+}
+
+function saveSettings() {
+  localStorage.setItem('pisk_settings', JSON.stringify(cfg));
+  const btn = document.getElementById('btnSave');
+  btn.textContent = '✅ ULOŽENÉ';
+  setTimeout(() => btn.textContent = '💾 ULOŽIŤ', 1500);
+}
+function loadSettings() {
+  const raw = localStorage.getItem('pisk_settings');
+  if (!raw) return;
+  try {
+    const s = JSON.parse(raw);
+    cfg = { ...cfg, ...s };
+    setMode(cfg.mode); setAI(cfg.ai);
+    setOrder(cfg.order || 'first');
+    setPlayerSym(cfg.playerSym || 'X');
+    setGrid(cfg.gridSize); setTimer(cfg.timer);
+    document.getElementById('s-win').value = cfg.winLen;
+    document.getElementById('v-win').textContent = cfg.winLen;
+  } catch(e) {}
+}
+
+// ============================================================
+// GAME START
+// ============================================================
+function startGame() {
+  board = {}; moveHistory = []; winCells = []; gameOver = false; aiThinking = false;
+  turnDurations = []; gameStartTime = Date.now(); turnStartTime = Date.now();
+  stopTimer();
+
+  // resolve symbols
+  if (cfg.mode === 'single') {
+    cfg.playerSym = cfg.playerSym || 'X';
+    cfg.aiSym = getAISym(cfg.playerSym);
+
+    // resolve order
+    let goFirst;
+    if (cfg.order === 'random') goFirst = Math.random() < 0.5;
+    else goFirst = cfg.order === 'first';
+
+    currentPlayer = goFirst ? cfg.playerSym : cfg.aiSym;
+  } else {
+    // multiplayer: player1 = playerSym, player2 = aiSym (repurposed as p2 sym)
+    cfg.playerSym = cfg.playerSym || 'X';
+    cfg.aiSym = getAISym(cfg.playerSym);
+    currentPlayer = cfg.playerSym; // p1 always starts in multi
+  }
+
+  showScreen('screen-game');
+  setTimeout(() => {
+    resizeCanvas();
+    centerViewport();
+    drawBoard();
+    updateTurnUI();
+    startTurnTimer();
+    // AI goes first if AI has currentPlayer
+    if (cfg.mode === 'single' && currentPlayer === cfg.aiSym) {
+      setTimeout(aiMove, 400);
+    }
+  }, 60);
+}
+
+// ============================================================
+// CANVAS & VIEWPORT
+// ============================================================
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+
+function resizeCanvas() {
+  const wrap = document.getElementById('canvasWrap');
+  const size = Math.min(wrap.clientWidth, window.innerHeight * 0.56);
+  wrap.style.height = size + 'px';
+  canvas.width  = size;
+  canvas.height = size;
+  drawBoard();
+}
+
+function centerViewport() {
+  if (cfg.gridSize === 0) {
+    // infinite: center at 0,0
+    offsetX = canvas.width  / 2;
+    offsetY = canvas.height / 2;
+    cellSize = 36;
+  } else {
+    // fit grid
+    cellSize = Math.floor(Math.min(canvas.width, canvas.height) / cfg.gridSize);
+    cellSize = Math.max(cellSize, 22);
+    const total = cellSize * cfg.gridSize;
+    offsetX = (canvas.width  - total) / 2;
+    offsetY = (canvas.height - total) / 2;
+  }
+}
+
+// row/col from pixel
+function pixToCell(px, py) {
+  return {
+    r: Math.floor((py - offsetY) / cellSize),
+    c: Math.floor((px - offsetX) / cellSize),
+  };
+}
+function cellToRaw(r, c) {
+  return { x: offsetX + c * cellSize, y: offsetY + r * cellSize };
+}
+
+function isValidCell(r, c) {
+  if (cfg.gridSize === 0) return true;
+  return r >= 0 && r < cfg.gridSize && c >= 0 && c < cfg.gridSize;
+}
+
+// ============================================================
+// DRAW
+// ============================================================
+function getCSSVar(name) {
+  return getComputedStyle(document.body).getPropertyValue(name).trim();
+}
+
+function drawBoard() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  const gridColor  = getCSSVar('--grid-line');
+  const textColor  = getCSSVar('--text');
+  const xColor     = getCSSVar('--x-color');
+  const oColor     = getCSSVar('--o-color');
+  const accentColor= getCSSVar('--accent');
+  const bg2        = getCSSVar('--bg2');
+
+  // draw grid lines
+  ctx.strokeStyle = gridColor;
+  ctx.lineWidth = 1;
+
+  if (cfg.gridSize === 0) {
+    // infinite: draw lines across visible canvas in steps of cellSize
+    const startC = Math.floor(-offsetX / cellSize) - 1;
+    const endC   = Math.ceil((canvas.width - offsetX) / cellSize) + 1;
+    const startR = Math.floor(-offsetY / cellSize) - 1;
+    const endR   = Math.ceil((canvas.height - offsetY) / cellSize) + 1;
+    for (let c = startC; c <= endC; c++) {
+      const x = offsetX + c * cellSize;
+      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke();
+    }
+    for (let r = startR; r <= endR; r++) {
+      const y = offsetY + r * cellSize;
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke();
+    }
+  } else {
+    // fixed grid
+    for (let i = 0; i <= cfg.gridSize; i++) {
+      const x = offsetX + i * cellSize;
+      const y = offsetY + i * cellSize;
+      ctx.beginPath(); ctx.moveTo(x, offsetY); ctx.lineTo(x, offsetY + cfg.gridSize * cellSize); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(offsetX, y); ctx.lineTo(offsetX + cfg.gridSize * cellSize, y); ctx.stroke();
+    }
+  }
+
+  // highlight winning cells
+  if (winCells.length) {
+    winCells.forEach(([r,c]) => {
+      const {x,y} = cellToRaw(r,c);
+      ctx.fillStyle = accentColor + '44';
+      ctx.fillRect(x+1, y+1, cellSize-2, cellSize-2);
+    });
+  }
+
+  // draw pieces
+  const pad = cellSize * 0.18;
+  const cx2 = cellSize / 2, cy2 = cellSize / 2;
+  const R = cellSize / 2 - pad;
+  const lw = Math.max(2, cellSize * 0.12);
+
+  Object.entries(board).forEach(([key, sym]) => {
+    const [r, c] = key.split(',').map(Number);
+    const {x, y} = cellToRaw(r, c);
+    const mx = x + cx2, my = y + cy2;
+    const isPlayer = sym === (cfg.playerSym || 'X');
+    const color = isPlayer ? xColor : oColor;
+
+    ctx.lineWidth = lw;
+    ctx.lineCap = 'round';
+
+    if (sym === 'X') {
+      ctx.strokeStyle = color;
+      ctx.beginPath(); ctx.moveTo(x+pad, y+pad); ctx.lineTo(x+cellSize-pad, y+cellSize-pad); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(x+cellSize-pad, y+pad); ctx.lineTo(x+pad, y+cellSize-pad); ctx.stroke();
+    } else if (sym === 'O') {
+      ctx.strokeStyle = color;
+      ctx.beginPath(); ctx.arc(mx, my, R, 0, Math.PI*2); ctx.stroke();
+    } else {
+      // custom symbol — draw as text
+      ctx.fillStyle = color;
+      ctx.font = `${Math.round(cellSize * 0.58)}px serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(sym, mx, my);
+    }
+  });
+}
+
+// ============================================================
+// INPUT — CLICK / TAP
+// ============================================================
+let pointerMoved = false;
+let pointerDownPos = {x:0,y:0};
+
+// Convert clientX/Y to canvas logical px (accounts for CSS scaling)
+function clientToCanvas(clientX, clientY) {
+  const rect = canvas.getBoundingClientRect();
+  const scaleX = canvas.width  / rect.width;
+  const scaleY = canvas.height / rect.height;
+  return {
+    x: (clientX - rect.left) * scaleX,
+    y: (clientY - rect.top)  * scaleY,
+  };
+}
+
+canvas.addEventListener('pointerdown', e => {
+  pointerMoved = false;
+  const pos = clientToCanvas(e.clientX, e.clientY);
+  pointerDownPos = pos;
+  if (cfg.gridSize === 0) {
+    isPanning = false;
+    panStart = {x: e.clientX, y: e.clientY, ox: offsetX, oy: offsetY};
+  }
+});
+canvas.addEventListener('pointermove', e => {
+  const pos = clientToCanvas(e.clientX, e.clientY);
+  const dx = pos.x - pointerDownPos.x, dy = pos.y - pointerDownPos.y;
+  if (Math.abs(dx) > 4 || Math.abs(dy) > 4) {
+    pointerMoved = true;
+    if (cfg.gridSize === 0) {
+      isPanning = true;
+      // pan uses client delta scaled to canvas
+      const rect = canvas.getBoundingClientRect();
+      const scaleX = canvas.width / rect.width;
+      const scaleY = canvas.height / rect.height;
+      offsetX = panStart.ox + (e.clientX - panStart.x) * scaleX;
+      offsetY = panStart.oy + (e.clientY - panStart.y) * scaleY;
+      drawBoard();
+    }
+  }
+});
+canvas.addEventListener('pointerup', e => {
+  if (!pointerMoved) {
+    const pos = clientToCanvas(e.clientX, e.clientY);
+    handleCellClick(pos.x, pos.y);
+  }
+  isPanning = false;
+});
+
+// Wheel zoom (infinite only)
+canvas.addEventListener('wheel', e => {
+  if (cfg.gridSize !== 0) return;
+  e.preventDefault();
+  const factor = e.deltaY < 0 ? 1.1 : 0.91;
+  const pos = clientToCanvas(e.clientX, e.clientY);
+  offsetX = pos.x - (pos.x - offsetX) * factor;
+  offsetY = pos.y - (pos.y - offsetY) * factor;
+  cellSize = Math.min(Math.max(cellSize * factor, 18), 120);
+  drawBoard();
+}, {passive:false});
+
+function handleCellClick(px, py) {
+  if (gameOver || aiThinking) return;
+  if (cfg.mode === 'single' && currentPlayer !== cfg.playerSym) return;
+  const {r, c} = pixToCell(px, py);
+  if (!isValidCell(r, c)) return;
+  placeMove(r, c);
+}
+
+// ============================================================
+// MOVE LOGIC
+// ============================================================
+function placeMove(r, c) {
+  const key = r+','+c;
+  if (board[key]) return;
+  board[key] = currentPlayer;
+  moveHistory.push({r, c, player: currentPlayer});
+
+  // record turn time
+  if (turnStartTime) turnDurations.push(Date.now() - turnStartTime);
+  turnStartTime = Date.now();
+
+  drawBoard();
+  const winner = checkWin(r, c, currentPlayer);
+  if (winner) {
+    winCells = winner;
+    drawBoard();
+    stopTimer();
+    setTimeout(() => endGame(currentPlayer), 400);
+    return;
+  }
+  if (isDraw()) { stopTimer(); setTimeout(() => endGame('draw'), 400); return; }
+
+  currentPlayer = currentPlayer === cfg.playerSym ? cfg.aiSym : cfg.playerSym;
+  updateTurnUI();
+  startTurnTimer();
+
+  if (cfg.mode === 'single' && currentPlayer !== cfg.playerSym && !gameOver) {
+    aiThinking = true;
+    setTimeout(aiMove, cfg.ai === 'hard' ? 300 : 200);
+  }
+}
+
+function undoMove() {
+  if (aiThinking || gameOver) return;
+  // undo 2 moves in single player (player + AI), 1 in multi
+  const count = cfg.mode === 'single' ? 2 : 1;
+  for (let i = 0; i < count; i++) {
+    const last = moveHistory.pop();
+    if (last) delete board[last.r+','+last.c];
+  }
+  winCells = []; gameOver = false;
+  // restore whose turn it is based on history
+  if (moveHistory.length > 0) {
+    const last = moveHistory[moveHistory.length-1];
+    currentPlayer = last.player === cfg.playerSym ? cfg.aiSym : cfg.playerSym;
+  } else {
+    currentPlayer = cfg.playerSym;
+  }
+  drawBoard(); updateTurnUI();
+}
+
+function isDraw() {
+  if (cfg.gridSize === 0) return false; // infinite never draws
+  return Object.keys(board).length === cfg.gridSize * cfg.gridSize;
+}
+
+function confirmNewGame() {
+  if (confirm('Začať novú hru? Aktuálna hra sa stratí.')) startGame();
+}
+
+// ============================================================
+// WIN CHECK
+// ============================================================
+const DIRS = [[0,1],[1,0],[1,1],[1,-1]];
+function checkWin(r, c, sym) {
+  for (const [dr, dc] of DIRS) {
+    let cells = [[r,c]];
+    for (let d = 1; d < cfg.winLen; d++) {
+      const nr = r+dr*d, nc = c+dc*d;
+      if (board[nr+','+nc] === sym) cells.push([nr,nc]); else break;
+    }
+    for (let d = 1; d < cfg.winLen; d++) {
+      const nr = r-dr*d, nc = c-dc*d;
+      if (board[nr+','+nc] === sym) cells.push([nr,nc]); else break;
+    }
+    if (cells.length >= cfg.winLen) return cells;
+  }
+  return null;
+}
+
+// ============================================================
+// AI
+// ============================================================
+function aiMove() {
+  aiThinking = true;
+  const aiSym = cfg.aiSym;
+  let move;
+  if (cfg.ai === 'easy')   move = aiEasy(aiSym);
+  else if (cfg.ai === 'medium') move = aiMedium(aiSym);
+  else move = aiHard(aiSym);
+
+  aiThinking = false;
+  if (move) placeMove(move.r, move.c);
+}
+
+function getCandidates(radius=2) {
+  if (Object.keys(board).length === 0) {
+    if (cfg.gridSize === 0) return [{r:0,c:0}];
+    const mid = Math.floor(cfg.gridSize/2);
+    return [{r:mid,c:mid}];
+  }
+  const cells = new Set();
+  Object.keys(board).forEach(k => {
+    const [r,c] = k.split(',').map(Number);
+    for (let dr=-radius; dr<=radius; dr++)
+      for (let dc=-radius; dc<=radius; dc++) {
+        const nr=r+dr, nc=c+dc;
+        if (!board[nr+','+nc] && isValidCell(nr,nc)) cells.add(nr+','+nc);
+      }
+  });
+  return [...cells].map(k => {const [r,c]=k.split(',').map(Number);return{r,c};});
+}
+
+function aiEasy(sym) {
+  const cands = getCandidates(1);
+  return cands[Math.floor(Math.random()*cands.length)];
+}
+
+function aiMedium(sym) {
+  const opp = sym===cfg.playerSym ? cfg.aiSym : cfg.playerSym;
+  const cands = getCandidates(2);
+  // check immediate win
+  for (const {r,c} of cands) {
+    board[r+','+c]=sym;
+    if (checkWin(r,c,sym)) { delete board[r+','+c]; return {r,c}; }
+    delete board[r+','+c];
+  }
+  // block opponent
+  for (const {r,c} of cands) {
+    board[r+','+c]=opp;
+    if (checkWin(r,c,opp)) { delete board[r+','+c]; return {r,c}; }
+    delete board[r+','+c];
+  }
+  // center or random
+  return aiEasy(sym);
+}
+
+function scoreCell(r, c, sym, depth) {
+  const opp = sym===cfg.playerSym ? cfg.aiSym : cfg.playerSym;
+  let score = 0;
+  for (const [dr,dc] of DIRS) {
+    let mine=0,omine=0,empty=0;
+    for (let d=-(cfg.winLen-1); d<cfg.winLen; d++) {
+      const nr=r+dr*d, nc=c+dc*d;
+      const v=board[nr+','+nc];
+      if (v===sym) mine++;
+      else if (v===opp) omine++;
+      else if (isValidCell(nr,nc)) empty++;
+    }
+    if (omine===0) score += Math.pow(10, mine);
+    if (mine===0)  score += Math.pow(8, omine);
+  }
+  return score;
+}
+
+function aiHard(sym) {
+  const opp = sym===cfg.playerSym ? cfg.aiSym : cfg.playerSym;
+  const cands = getCandidates(2);
+
+  // immediate win
+  for (const {r,c} of cands) {
+    board[r+','+c]=sym;
+    if (checkWin(r,c,sym)) { delete board[r+','+c]; return {r,c}; }
+    delete board[r+','+c];
+  }
+  // block immediate loss
+  for (const {r,c} of cands) {
+    board[r+','+c]=opp;
+    if (checkWin(r,c,opp)) { delete board[r+','+c]; return {r,c}; }
+    delete board[r+','+c];
+  }
+  // score-based
+  let best=null, bestScore=-Infinity;
+  for (const {r,c} of cands) {
+    const s = scoreCell(r,c,sym,0) + scoreCell(r,c,opp,0)*0.9;
+    if (s>bestScore) { bestScore=s; best={r,c}; }
+  }
+  return best || aiEasy(sym);
+}
+
+// ============================================================
+// TURN UI & TIMER
+// ============================================================
+function symDisplay(sym) {
+  // Map internal sym to display glyph
+  const map = { X:'✕', O:'○', '△':'△', '★':'★', '♦':'♦', '♠':'♠' };
+  return map[sym] || sym;
+}
+function symColor(sym) {
+  return sym === cfg.playerSym ? getCSSVar('--x-color') : getCSSVar('--o-color');
+}
+
+function updateTurnUI() {
+  const sym = currentPlayer;
+  const el = document.getElementById('turnSymbol');
+  el.textContent = symDisplay(sym);
+  el.style.color = symColor(sym);
+  let label = 'na ťahu';
+  if (cfg.mode === 'single') {
+    label = currentPlayer === cfg.playerSym ? '— ty' : '— AI';
+  }
+  document.getElementById('turnLabel').textContent = label;
+}
+
+function startTurnTimer() {
+  stopTimer();
+  if (!cfg.timer) return;
+  timerLeft = cfg.timer;
+  const disp = document.getElementById('timerDisplay');
+  disp.style.display = 'inline';
+  disp.textContent = timerLeft+'s';
+  timerInterval = setInterval(() => {
+    timerLeft--;
+    disp.textContent = timerLeft+'s';
+    if (timerLeft <= 5) disp.style.color = '#e74c3c';
+    else disp.style.color = getCSSVar('--accent');
+    if (timerLeft <= 0) {
+      stopTimer();
+      // auto random move on timeout
+      const cands = getCandidates(2);
+      if (cands.length) placeMove(cands[0].r, cands[0].c);
+    }
+  }, 1000);
+}
+function stopTimer() {
+  clearInterval(timerInterval); timerInterval=null;
+  const disp = document.getElementById('timerDisplay');
+  if (disp) disp.style.display='none';
+}
+
+// ============================================================
+// END GAME
+// ============================================================
+function endGame(result) {
+  gameOver = true; stopTimer();
+  const gameMs = gameStartTime ? Date.now()-gameStartTime : 0;
+  const avgTurnMs = turnDurations.length ? Math.round(turnDurations.reduce((a,b)=>a+b,0)/turnDurations.length) : 0;
+  recordGame(result, moveHistory.length, gameMs, avgTurnMs);
+
+  let emoji, title, sub;
+  if (result === 'draw') {
+    emoji='🤝'; title='REMÍZA!'; sub='Žiadny víťaz — dobrá hra!';
+  } else if (cfg.mode==='multi') {
+    emoji='🏆'; title='HRÁČ '+symDisplay(result)+'!'; sub='Výhra v '+(moveHistory.length)+' ťahoch.';
+  } else {
+    const playerWon = result===cfg.playerSym;
+    emoji=playerWon?'🏆':'💀';
+    title=playerWon?'VÝHRA!':'PREHRA!';
+    sub=playerWon?`Uhádol si za ${moveHistory.length} ťahov!`:`AI vyhrala. Skús znova!`;
+    if (playerWon) launchConfetti();
+  }
+  setTimeout(() => {
+    document.getElementById('endEmoji').textContent=emoji;
+    document.getElementById('endTitle').textContent=title;
+    document.getElementById('endSub').textContent=sub;
+    showScreen('screen-end');
+  }, 600);
+}
+
+function launchConfetti() {
+  const cols=['#e74c3c','#f1c40f','#2ecc71','#3498db','#9b59b6','#e67e22'];
+  for (let i=0;i<50;i++) setTimeout(()=>{
+    const c=document.createElement('div');
+    c.className='confetti-piece';
+    c.style.cssText=`left:${Math.random()*100}vw;top:-20px;width:${Math.random()*8+5}px;height:${Math.random()*8+5}px;background:${cols[Math.floor(Math.random()*cols.length)]};border-radius:${Math.random()>.5?'50%':'2px'};animation-duration:${Math.random()*2+1.5}s;`;
+    document.body.appendChild(c);
+    setTimeout(()=>c.remove(),4000);
+  },i*60);
+}
+
+// ============================================================
+// STATS
+// ============================================================
+function fmtMs(ms) {
+  if (!ms||ms<=0) return '—';
+  const s=Math.round(ms/1000);
+  if (s<60) return s+'s';
+  return Math.floor(s/60)+':'+(s%60+'').padStart(2,'0');
+}
+
+function getStats() {
+  const raw=localStorage.getItem('pisk_stats');
+  return raw?JSON.parse(raw):{
+    total:0,wins:0,losses:0,draws:0,
+    totalMoves:0,totalGameMs:0,totalTurnMs:0,totalTurns:0,
+    bestMoves:null,bestGameMs:null,streak:0,bestStreak:0,
+    history:[]
+  };
+}
+function saveStatsData(s) { localStorage.setItem('pisk_stats',JSON.stringify(s)); }
+
+function recordGame(result, moves, gameMs, avgTurnMs) {
+  const s=getStats();
+  s.total++; s.totalMoves+=moves; s.totalGameMs=(s.totalGameMs||0)+gameMs;
+  s.totalTurns=(s.totalTurns||0)+moves;
+  s.totalTurnMs=(s.totalTurnMs||0)+(avgTurnMs*moves);
+  if (result==='draw') { s.draws++; s.streak=0; }
+  else if ((cfg.mode==='multi')||result===cfg.playerSide) {
+    s.wins++; s.streak++; s.bestStreak=Math.max(s.bestStreak,s.streak);
+    s.bestMoves=s.bestMoves===null?moves:Math.min(s.bestMoves,moves);
+    s.bestGameMs=s.bestGameMs===null?gameMs:Math.min(s.bestGameMs,gameMs);
+  } else { s.losses++; s.streak=0; }
+
+  if (!s.history) s.history=[];
+  s.history.unshift({
+    date:new Date().toISOString(), result,
+    moves, gameMs, avgTurnMs, skin:currentSkin,
+    mode:cfg.mode, ai:cfg.ai, grid:cfg.gridSize||'∞',
+    winLen:cfg.winLen, side:cfg.playerSym
+  });
+  if (s.history.length>200) s.history=s.history.slice(0,200);
+  saveStatsData(s);
+}
+
+function resetStats() {
+  if (!confirm('Naozaj vymazať všetky štatistiky a históriu hier?\nTáto akcia sa nedá vrátiť.')) return;
+  localStorage.removeItem('pisk_stats'); renderStats();
+}
+
+function renderStats() {
+  const s=getStats();
+  const wr=s.total>0?Math.round(s.wins/s.total*100):0;
+  const avgMoves=s.wins>0?(s.totalMoves/s.total).toFixed(1):'—';
+  const avgGame=s.total>0?s.totalGameMs/s.total:0;
+  const avgTurn=s.totalTurns>0?s.totalTurnMs/s.totalTurns:0;
+
+  document.getElementById('statsContent').innerHTML=`
+    <div class="stat-grid">
+      <div class="stat-card"><div class="stat-val">${s.total}</div><div class="stat-lbl">Hier celkom</div></div>
+      <div class="stat-card"><div class="stat-val">${wr}%</div><div class="stat-lbl">Win rate</div></div>
+      <div class="stat-card"><div class="stat-val">${s.wins}</div><div class="stat-lbl">Výhry</div></div>
+      <div class="stat-card"><div class="stat-val">${s.losses}</div><div class="stat-lbl">Prehry</div></div>
+      <div class="stat-card"><div class="stat-val">${s.draws}</div><div class="stat-lbl">Remízy</div></div>
+      <div class="stat-card"><div class="stat-val">${s.streak}</div><div class="stat-lbl">Séria</div></div>
+      <div class="stat-card"><div class="stat-val">${s.bestStreak}</div><div class="stat-lbl">Max séria</div></div>
+      <div class="stat-card"><div class="stat-val">${s.bestMoves??'—'}</div><div class="stat-lbl">Min. ťahov</div></div>
+      <div class="stat-card"><div class="stat-val">${fmtMs(avgGame)}</div><div class="stat-lbl">Ø čas hry</div></div>
+      <div class="stat-card"><div class="stat-val">${fmtMs(s.bestGameMs)}</div><div class="stat-lbl">Najrýchl.</div></div>
+      <div class="stat-card"><div class="stat-val">${fmtMs(avgTurn)}</div><div class="stat-lbl">Ø čas ťahu</div></div>
+      <div class="stat-card"><div class="stat-val">${fmtMs(s.totalGameMs)}</div><div class="stat-lbl">Celkový čas</div></div>
+    </div>
+    <div style="text-align:center;margin-top:12px;">
+      <button class="btn secondary small" onclick="showScreen('screen-history')">📋 ZOZNAM HIER</button>
+    </div>`;
+}
+
+// ============================================================
+// HISTORY
+// ============================================================
+function setHistFilter(f) {
+  histFilter=f;
+  ['all','wins','losses','draws'].forEach(k=>document.getElementById('hf-'+k).classList.toggle('active',k===f));
+  renderHistory();
+}
+
+function renderHistory() {
+  const s=getStats();
+  const hist=(s.history||[]).filter(h=>{
+    if(histFilter==='wins')   return h.result!=='draw'&&(h.mode==='multi'||h.result===h.side);
+    if(histFilter==='losses') return h.result!=='draw'&&(h.mode!=='multi'&&h.result!==h.side);
+    if(histFilter==='draws')  return h.result==='draw';
+    return true;
+  });
+
+  const skinEmoji={classic:'☀️',dark:'🌙',ocean:'🌊',forest:'🌿',terra:'🔥',tasraac:'◈'};
+  if(!hist.length){
+    document.getElementById('historyList').innerHTML='<div style="text-align:center;color:var(--text2);padding:24px;font-size:0.85rem;">Žiadne záznamy 🎯</div>';
+    return;
+  }
+  document.getElementById('historyList').innerHTML=hist.map(h=>{
+    const d=new Date(h.date);
+    const ds=d.toLocaleDateString('sk-SK')+' '+d.toLocaleTimeString('sk-SK',{hour:'2-digit',minute:'2-digit'});
+    let wonClass,wonLabel;
+    if(h.result==='draw'){wonClass='draw';wonLabel='🤝 REMÍZA';}
+    else if(h.mode==='multi'){wonClass='win';wonLabel='🏆 '+h.result+' VYHRAL';}
+    else if(h.result===h.side){wonClass='win';wonLabel='🏆 VÝHRA';}
+    else{wonClass='loss';wonLabel='💀 PREHRA';}
+    return`<div class="hist-card ${wonClass}">
+      <div class="hist-row"><span class="hist-result ${wonClass}">${wonLabel}</span><span class="hist-date">${ds}</span></div>
+      <div class="hist-chips">
+        <span class="hist-chip accent">${h.moves} ťahov</span>
+        <span class="hist-chip">⏱ ${fmtMs(h.gameMs)}</span>
+        <span class="hist-chip">Ø ${fmtMs(h.avgTurnMs)}/ťah</span>
+        <span class="hist-chip">${skinEmoji[h.skin]||'?'} ${h.skin}</span>
+        <span class="hist-chip">${h.mode==='single'?'1P AI:'+h.ai:'2P'}</span>
+        <span class="hist-chip">${h.grid}×${h.grid==='∞'?'∞':h.grid}</span>
+        <span class="hist-chip">${h.winLen} v rade</span>
+        ${h.mode==='single'?`<span class="hist-chip">hrám ${h.side}</span>`:''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ============================================================
+// INIT
+// ============================================================
+window.addEventListener('resize', ()=>{ if(document.getElementById('screen-game').classList.contains('active')){ resizeCanvas(); drawBoard(); }});
+
+const savedSkin=localStorage.getItem('pisk_skin')||'classic';
+setSkin(savedSkin);
+loadSettings();
+</script>
+</body>
+</html>
